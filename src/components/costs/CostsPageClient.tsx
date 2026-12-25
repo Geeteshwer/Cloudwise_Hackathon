@@ -21,6 +21,7 @@ import {
   saveActiveEstimate,
 } from "@/lib/storage/active-workload";
 import { CostComparisonView } from "@/components/costs/CostComparisonView";
+import { SaveScenarioButton } from "@/components/scenarios/SaveScenarioButton";
 
 /**
  * Interactive client container for /costs.
@@ -149,6 +150,10 @@ export function CostsPageClient() {
             )}
             {loading ? "Calculating…" : "Calculate Cost"}
           </button>
+
+          {estimate && (
+            <SaveScenarioButton workload={estimate.workload} />
+          )}
 
           <Link
             href="/estimator"

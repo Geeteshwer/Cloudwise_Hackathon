@@ -1,16 +1,31 @@
-import { UpcomingPhaseCard } from "@/components/UpcomingPhaseCard";
+import type { Metadata } from "next";
+import { ScenarioListClient } from "@/components/scenarios/ScenarioListClient";
+
+export const metadata: Metadata = {
+  title: "Saved Scenarios — CloudWise",
+  description:
+    "Browse, open, share, and delete workload scenarios persisted in Neon PostgreSQL.",
+};
 
 export default function ScenariosPage() {
   return (
-    <UpcomingPhaseCard
-      phase={6}
-      title="Saved Scenarios"
-      description="Persist workload inputs and calculated outputs in Neon PostgreSQL and share scenarios by URL."
-      deliverables={[
-        "Neon PostgreSQL database with Drizzle ORM schema and REST APIs.",
-        "Save and list scenarios with loading, empty, and error states.",
-        "Unique shareable /scenario/[id] detail pages backed by the database.",
-      ]}
-    />
+    <div className="space-y-6">
+      <section className="rounded-xl border border-border bg-surface p-5 sm:p-6">
+        <div className="inline-flex items-center gap-2 rounded-full border border-border bg-accent-soft px-3 py-1 text-xs font-medium text-accent-text">
+          Phase 6 · Neon PostgreSQL + Drizzle ORM
+        </div>
+        <h2 className="mt-3 text-2xl font-semibold tracking-tight text-foreground">
+          Saved Scenarios
+        </h2>
+        <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-muted">
+          Every saved scenario stores the original workload inputs alongside
+          Phase 3 recommendations, Phase 4 cost breakdowns, and Phase 5 scaling
+          simulations in Neon PostgreSQL — accessible anytime via a shareable
+          URL.
+        </p>
+      </section>
+
+      <ScenarioListClient />
+    </div>
   );
 }

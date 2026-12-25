@@ -46,6 +46,7 @@ import { TemplateSelector } from "@/components/estimator/TemplateSelector";
 import { TrafficCurveEditor } from "@/components/estimator/TrafficCurveEditor";
 import { RecommendationPanel } from "@/components/estimator/RecommendationPanel";
 import { CostComparisonView } from "@/components/costs/CostComparisonView";
+import { SaveScenarioButton } from "@/components/scenarios/SaveScenarioButton";
 
 type TopLevelField =
   | "projectName"
@@ -1063,13 +1064,16 @@ export function WorkloadForm() {
                 Monthly Cost Comparison
               </h3>
             </div>
-            <Link
-              href="/costs"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-subtle px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-surface"
-            >
-              Open Full Cost View
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                href="/costs"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-subtle px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-surface"
+              >
+                Open Full Cost View
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+              <SaveScenarioButton workload={estimateResult.workload} variant="primary" />
+            </div>
           </div>
 
           <CostComparisonView

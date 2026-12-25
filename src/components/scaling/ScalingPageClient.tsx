@@ -36,6 +36,7 @@ import {
   saveActiveWorkload,
 } from "@/lib/storage/active-workload";
 import { ScalingCharts } from "@/components/scaling/ScalingCharts";
+import { SaveScenarioButton } from "@/components/scenarios/SaveScenarioButton";
 
 const COMPUTE_PROFILES = getScalingComputeProfiles();
 
@@ -287,6 +288,13 @@ export function ScalingPageClient() {
             )}
             {loading ? "Simulating…" : "Re-run"}
           </button>
+
+          {sim && (
+            <SaveScenarioButton
+              workload={workload}
+              computeProfileId={profileId}
+            />
+          )}
 
           <Link
             href="/estimator"
