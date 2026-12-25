@@ -1,11 +1,15 @@
 "use client";
 
 import { useCallback, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import {
   AlertCircle,
+  ArrowRight,
+  Calculator,
   Check,
   CheckCircle2,
   Copy,
+  Loader2,
   RefreshCw,
   RotateCcw,
 } from "lucide-react";
@@ -17,6 +21,7 @@ import type {
   WorkloadTemplateId,
   WorkloadType,
 } from "@/types/workload";
+import type { EstimateApiError, EstimateApiSuccess } from "@/types/cost";
 import type { RecommendationSuccess } from "@/types/recommendation";
 import {
   APPLICATION_APPROACH_OPTIONS,
@@ -33,9 +38,14 @@ import {
   validateWorkloadForm,
 } from "@/lib/validation/workload-validation";
 import { generateCloudRecommendation } from "@/lib/recommendation/recommendation-engine";
+import {
+  saveActiveEstimate,
+  saveActiveWorkload,
+} from "@/lib/storage/active-workload";
 import { TemplateSelector } from "@/components/estimator/TemplateSelector";
 import { TrafficCurveEditor } from "@/components/estimator/TrafficCurveEditor";
 import { RecommendationPanel } from "@/components/estimator/RecommendationPanel";
+import { CostComparisonView } from "@/components/costs/CostComparisonView";
 
 type TopLevelField =
   | "projectName"
@@ -75,6 +85,10 @@ export function WorkloadForm() {
   );
   const [recommendation, setRecommendation] =
     useState<RecommendationSuccess | null>(null);
+  const [estimateResult, setEstimateResult] =
+    useState<EstimateApiSuccess | null>(null);
+  const [estimateLoading, setEstimateLoading] = useState(false);
+  const [estimateError, setEstimateError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
   const errorSummaryRef = useRef<HTMLDivElement>(null);
@@ -111,6 +125,8 @@ export function WorkloadForm() {
     setHasSubmitted(false);
     setValidatedOutput(null);
     setRecommendation(null);
+    setEstimateResult(null);
+    setEstimateError(null);
     setCopied(false);
   };
 
@@ -118,6 +134,8 @@ export function WorkloadForm() {
     setForm((prev) => ({ ...prev, [field]: value }));
     setValidatedOutput(null);
     setRecommendation(null);
+    setEstimateResult(null);
+    setEstimateError(null);
   };
 
   const handleFieldBlur = (field: TopLevelField) => {
@@ -150,6 +168,8 @@ export function WorkloadForm() {
     });
     setValidatedOutput(null);
     setRecommendation(null);
+    setEstimateResult(null);
+    setEstimateError(null);
   };
 
   const handleHourBlur = (hour: number) => {
@@ -169,6 +189,8 @@ export function WorkloadForm() {
     setTouchedFields((prev) => ({ ...prev, avgRps: false, peakRps: false }));
     setValidatedOutput(null);
     setRecommendation(null);
+    setEstimateResult(null);
+    setEstimateError(null);
   };
 
   const handleResetCurve = () => {
@@ -183,6 +205,8 @@ export function WorkloadForm() {
     setTouchedHours(Array.from({ length: HOURS_IN_DAY }, () => false));
     setValidatedOutput(null);
     setRecommendation(null);
+    setEstimateResult(null);
+    setEstimateError(null);
   };
 
   const handleResetEntireForm = () => {
@@ -206,8 +230,66 @@ export function WorkloadForm() {
     }
 
     setValidatedOutput(result.data);
+    saveActiveWorkload(result.data);
     const recResult = generateCloudRecommendation(result.data);
     setRecommendation(recResult.ok ? recResult : null);
+  };
+
+  const handleCalculateCost = async () => {
+    setHasSubmitted(true);
+    setTouchedHours(Array.from({ length: HOURS_IN_DAY }, () => true));
+    setEstimateError(null);
+
+    const result = validateWorkloadForm(form);
+    if (!result.valid || !result.data) {
+      setValidatedOutput(null);
+      setRecommendation(null);
+      setEstimateResult(null);
+      requestAnimationFrame(() => {
+        errorSummaryRef.current?.focus();
+      });
+      return;
+    }
+
+    setValidatedOutput(result.data);
+    saveActiveWorkload(result.data);
+    setEstimateLoading(true);
+
+    try {
+      const response = await fetch("/api/estimate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(result.data),
+      });
+
+      const data = (await response.json()) as
+        | EstimateApiSuccess
+        | EstimateApiError;
+
+      if (!response.ok || !data.ok) {
+        const message = !data.ok
+          ? data.details?.length
+            ? `${data.error} (${data.details.join(" ")})`
+            : data.error
+          : `Request failed with HTTP ${response.status}`;
+        setEstimateError(message);
+        setEstimateResult(null);
+        return;
+      }
+
+      setRecommendation(data.recommendation);
+      setEstimateResult(data);
+      saveActiveEstimate(data);
+    } catch (err) {
+      setEstimateError(
+        err instanceof Error
+          ? err.message
+          : "Could not reach POST /api/estimate."
+      );
+      setEstimateResult(null);
+    } finally {
+      setEstimateLoading(false);
+    }
   };
 
   const handleCopyJson = async () => {
@@ -918,18 +1000,83 @@ export function WorkloadForm() {
           Reset Form to {activeTemplate.name}
         </button>
 
-        <button
-          type="submit"
-          className="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-medium text-white transition-opacity hover:opacity-90 cursor-pointer"
-        >
-          <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-          Validate & Get Recommendation
-        </button>
+        <div className="flex flex-wrap gap-2.5">
+          <button
+            type="submit"
+            disabled={estimateLoading}
+            className="inline-flex items-center gap-2 rounded-lg border border-border-strong bg-surface px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-surface-subtle disabled:opacity-60 cursor-pointer"
+          >
+            <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+            Validate & Recommend
+          </button>
+
+          <button
+            type="button"
+            onClick={() => void handleCalculateCost()}
+            disabled={estimateLoading}
+            className="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-60 cursor-pointer"
+          >
+            {estimateLoading ? (
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+            ) : (
+              <Calculator className="h-4 w-4" aria-hidden="true" />
+            )}
+            {estimateLoading ? "Calculating…" : "Calculate Cost"}
+          </button>
+        </div>
       </div>
+
+      {/* API Error state */}
+      {estimateError && (
+        <div
+          role="alert"
+          className="flex items-start gap-2.5 rounded-xl border border-danger/40 bg-danger-soft p-4 text-sm text-danger"
+        >
+          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+          <div>
+            <p className="font-semibold">Cost estimate request failed</p>
+            <p className="mt-0.5 text-xs">{estimateError}</p>
+          </div>
+        </div>
+      )}
 
       {/* Phase 3 Recommendation results */}
       {recommendation && (
         <RecommendationPanel recommendation={recommendation} />
+      )}
+
+      {/* Phase 4 Monthly Cost Comparison results from POST /api/estimate */}
+      {estimateResult && (
+        <section
+          aria-labelledby="estimator-costs-heading"
+          className="space-y-4 rounded-2xl border border-border bg-surface p-5 sm:p-6"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+            <div>
+              <span className="inline-flex items-center rounded-full bg-accent-soft px-2.5 py-0.5 text-[11px] font-medium text-accent-text">
+                Phase 4 · Returned by POST /api/estimate
+              </span>
+              <h3
+                id="estimator-costs-heading"
+                className="mt-2 text-lg font-semibold text-foreground"
+              >
+                Monthly Cost Comparison
+              </h3>
+            </div>
+            <Link
+              href="/costs"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-subtle px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-surface"
+            >
+              Open Full Cost View
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <CostComparisonView
+            costComparison={estimateResult.costComparison}
+            workload={estimateResult.workload}
+          />
+        </section>
       )}
 
       {/* Validated payload preview (ready for Phase 4 APIs) */}
