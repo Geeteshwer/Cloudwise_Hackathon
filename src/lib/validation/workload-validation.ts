@@ -1,10 +1,12 @@
 import type {
+  ApplicationApproach,
   WorkloadFieldErrors,
   WorkloadFormState,
   WorkloadType,
   WorkloadValidationResult,
 } from "@/types/workload";
 import {
+  APPLICATION_APPROACH_OPTIONS,
   computeTrafficStats,
   formatHourLabel,
   HOURS_IN_DAY,
@@ -13,6 +15,10 @@ import {
 
 const VALID_WORKLOAD_TYPES = new Set<WorkloadType>(
   WORKLOAD_TYPE_OPTIONS.map((option) => option.value)
+);
+
+const VALID_APPLICATION_APPROACHES = new Set<ApplicationApproach>(
+  APPLICATION_APPROACH_OPTIONS.map((option) => option.value)
 );
 
 const MAX_PROJECT_NAME_LENGTH = 100;
@@ -105,9 +111,14 @@ export function validateWorkloadForm(
     errors.users = `Users must be ${MAX_USERS.toLocaleString("en-IN")} or fewer.`;
   }
 
-  // 3. Workload type
+  // 3. Workload type & application approach
   if (!VALID_WORKLOAD_TYPES.has(form.workloadType)) {
     errors.workloadType = "Please select a valid workload type.";
+  }
+
+  if (!VALID_APPLICATION_APPROACHES.has(form.applicationApproach)) {
+    errors.applicationApproach =
+      "Please choose how your team plans to run or acquire the software.";
   }
 
   // 4. Storage requirement (GB, >= 0)
@@ -199,6 +210,7 @@ export function validateWorkloadForm(
     errors.peakRps,
     errors.storageGb,
     errors.dataTransferGb,
+    errors.applicationApproach,
     errors.workloadType,
     errors.hourlyTrafficSummary,
   ].filter(Boolean).length;
@@ -230,6 +242,9 @@ export function validateWorkloadForm(
       dataTransferGb: Math.round(dataTransferGb * 100) / 100,
       requiresOsControl: Boolean(form.requiresOsControl),
       mustStayOnCampus: Boolean(form.mustStayOnCampus),
+      applicationApproach: form.applicationApproach,
+      usesPublicCloudResources: Boolean(form.usesPublicCloudResources),
+      sharedByCommonOrgGroup: Boolean(form.sharedByCommonOrgGroup),
       workloadType: form.workloadType,
       templateId: form.templateId,
       hourlyTraffic: parsedHourlyTraffic,

@@ -10,13 +10,16 @@ import {
   RotateCcw,
 } from "lucide-react";
 import type {
+  ApplicationApproach,
   WorkloadFieldErrors,
   WorkloadFormState,
   WorkloadInput,
   WorkloadTemplateId,
   WorkloadType,
 } from "@/types/workload";
+import type { RecommendationSuccess } from "@/types/recommendation";
 import {
+  APPLICATION_APPROACH_OPTIONS,
   computeTrafficStats,
   formatHourLabel,
   getTemplateById,
@@ -29,8 +32,10 @@ import {
   createEmptyErrors,
   validateWorkloadForm,
 } from "@/lib/validation/workload-validation";
+import { generateCloudRecommendation } from "@/lib/recommendation/recommendation-engine";
 import { TemplateSelector } from "@/components/estimator/TemplateSelector";
 import { TrafficCurveEditor } from "@/components/estimator/TrafficCurveEditor";
+import { RecommendationPanel } from "@/components/estimator/RecommendationPanel";
 
 type TopLevelField =
   | "projectName"
@@ -39,6 +44,7 @@ type TopLevelField =
   | "peakRps"
   | "storageGb"
   | "dataTransferGb"
+  | "applicationApproach"
   | "workloadType";
 
 const INITIAL_TEMPLATE = WORKLOAD_TEMPLATES[0];
@@ -67,6 +73,8 @@ export function WorkloadForm() {
   const [validatedOutput, setValidatedOutput] = useState<WorkloadInput | null>(
     null
   );
+  const [recommendation, setRecommendation] =
+    useState<RecommendationSuccess | null>(null);
   const [copied, setCopied] = useState(false);
 
   const errorSummaryRef = useRef<HTMLDivElement>(null);
@@ -102,12 +110,14 @@ export function WorkloadForm() {
     setTouchedHours(Array.from({ length: HOURS_IN_DAY }, () => false));
     setHasSubmitted(false);
     setValidatedOutput(null);
+    setRecommendation(null);
     setCopied(false);
   };
 
   const handleFieldChange = (field: TopLevelField, value: string) => {
     setForm((prev) => ({ ...prev, [field]: value }));
     setValidatedOutput(null);
+    setRecommendation(null);
   };
 
   const handleFieldBlur = (field: TopLevelField) => {
@@ -139,6 +149,7 @@ export function WorkloadForm() {
       return { ...prev, hourlyTraffic: nextHourly };
     });
     setValidatedOutput(null);
+    setRecommendation(null);
   };
 
   const handleHourBlur = (hour: number) => {
@@ -157,6 +168,7 @@ export function WorkloadForm() {
     }));
     setTouchedFields((prev) => ({ ...prev, avgRps: false, peakRps: false }));
     setValidatedOutput(null);
+    setRecommendation(null);
   };
 
   const handleResetCurve = () => {
@@ -170,6 +182,7 @@ export function WorkloadForm() {
     }));
     setTouchedHours(Array.from({ length: HOURS_IN_DAY }, () => false));
     setValidatedOutput(null);
+    setRecommendation(null);
   };
 
   const handleResetEntireForm = () => {
@@ -184,6 +197,7 @@ export function WorkloadForm() {
     const result = validateWorkloadForm(form);
     if (!result.valid || !result.data) {
       setValidatedOutput(null);
+      setRecommendation(null);
       // Move focus to the error summary so keyboard and screen-reader users hear the issue
       requestAnimationFrame(() => {
         errorSummaryRef.current?.focus();
@@ -192,6 +206,8 @@ export function WorkloadForm() {
     }
 
     setValidatedOutput(result.data);
+    const recResult = generateCloudRecommendation(result.data);
+    setRecommendation(recResult.ok ? recResult : null);
   };
 
   const handleCopyJson = async () => {
@@ -636,15 +652,73 @@ export function WorkloadForm() {
           </div>
         </div>
 
-        {/* Yes/No radio fieldsets */}
-        <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
+        {/* Application approach (Service Model selector input) */}
+        <fieldset className="mt-6 rounded-lg border border-border bg-surface-subtle/60 p-4">
+          <legend className="text-sm font-medium text-foreground">
+            How will you run or acquire the software?{" "}
+            <span aria-hidden="true" className="text-danger">
+              *
+            </span>
+          </legend>
+          <p className="mt-1 text-xs text-muted">
+            Used by the rule-based engine to distinguish SaaS, PaaS, and IaaS.
+          </p>
+          <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3">
+            {APPLICATION_APPROACH_OPTIONS.map((option) => {
+              const checked = form.applicationApproach === option.value;
+              return (
+                <label
+                  key={option.value}
+                  className={`flex items-start gap-2.5 rounded-lg border p-3 text-left transition-colors cursor-pointer ${
+                    checked
+                      ? "border-accent bg-accent-soft/70"
+                      : "border-border bg-surface hover:border-border-strong"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="applicationApproach"
+                    value={option.value}
+                    checked={checked}
+                    onChange={() => {
+                      setForm((prev) => ({
+                        ...prev,
+                        applicationApproach: option.value as ApplicationApproach,
+                      }));
+                      setValidatedOutput(null);
+                      setRecommendation(null);
+                    }}
+                    className="mt-0.5 h-4 w-4 shrink-0 accent-accent"
+                  />
+                  <span className="space-y-0.5">
+                    <span className="block text-xs font-semibold text-foreground">
+                      {option.label}
+                    </span>
+                    <span className="block text-[11px] leading-snug text-muted">
+                      {option.description}
+                    </span>
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+          {showFieldError("applicationApproach") && (
+            <p className="mt-2 flex items-center gap-1.5 text-xs text-danger">
+              <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>{showFieldError("applicationApproach")}</span>
+            </p>
+          )}
+        </fieldset>
+
+        {/* Yes/No radio fieldsets for OS control & Deployment Model */}
+        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
           <fieldset className="rounded-lg border border-border bg-surface-subtle/60 p-4">
             <legend className="text-sm font-medium text-foreground">
               OS-level control required?
             </legend>
             <p className="mt-1 text-xs text-muted">
               Choose Yes if you need root SSH access, custom kernel modules, or
-              manual VM patching.
+              manual VM patching. Takes precedence and recommends IaaS.
             </p>
             <div className="mt-3 flex flex-wrap gap-4">
               <label className="inline-flex items-center gap-2 text-sm text-foreground cursor-pointer">
@@ -656,6 +730,7 @@ export function WorkloadForm() {
                   onChange={() => {
                     setForm((prev) => ({ ...prev, requiresOsControl: true }));
                     setValidatedOutput(null);
+                    setRecommendation(null);
                   }}
                   className="h-4 w-4 accent-accent"
                 />
@@ -670,6 +745,7 @@ export function WorkloadForm() {
                   onChange={() => {
                     setForm((prev) => ({ ...prev, requiresOsControl: false }));
                     setValidatedOutput(null);
+                    setRecommendation(null);
                   }}
                   className="h-4 w-4 accent-accent"
                 />
@@ -696,6 +772,7 @@ export function WorkloadForm() {
                   onChange={() => {
                     setForm((prev) => ({ ...prev, mustStayOnCampus: true }));
                     setValidatedOutput(null);
+                    setRecommendation(null);
                   }}
                   className="h-4 w-4 accent-accent"
                 />
@@ -710,6 +787,104 @@ export function WorkloadForm() {
                   onChange={() => {
                     setForm((prev) => ({ ...prev, mustStayOnCampus: false }));
                     setValidatedOutput(null);
+                    setRecommendation(null);
+                  }}
+                  className="h-4 w-4 accent-accent"
+                />
+                <span>No</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset className="rounded-lg border border-border bg-surface-subtle/60 p-4">
+            <legend className="text-sm font-medium text-foreground">
+              Will this workload also use public cloud resources?
+            </legend>
+            <p className="mt-1 text-xs text-muted">
+              Choose Yes if you need public cloud bursting, CDN, or external
+              cloud APIs alongside your core system (enables Hybrid when data
+              stays on campus).
+            </p>
+            <div className="mt-3 flex flex-wrap gap-4">
+              <label className="inline-flex items-center gap-2 text-sm text-foreground cursor-pointer">
+                <input
+                  type="radio"
+                  name="usesPublicCloudResources"
+                  value="yes"
+                  checked={form.usesPublicCloudResources === true}
+                  onChange={() => {
+                    setForm((prev) => ({
+                      ...prev,
+                      usesPublicCloudResources: true,
+                    }));
+                    setValidatedOutput(null);
+                    setRecommendation(null);
+                  }}
+                  className="h-4 w-4 accent-accent"
+                />
+                <span>Yes</span>
+              </label>
+              <label className="inline-flex items-center gap-2 text-sm text-foreground cursor-pointer">
+                <input
+                  type="radio"
+                  name="usesPublicCloudResources"
+                  value="no"
+                  checked={form.usesPublicCloudResources === false}
+                  onChange={() => {
+                    setForm((prev) => ({
+                      ...prev,
+                      usesPublicCloudResources: false,
+                    }));
+                    setValidatedOutput(null);
+                    setRecommendation(null);
+                  }}
+                  className="h-4 w-4 accent-accent"
+                />
+                <span>No</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset className="rounded-lg border border-border bg-surface-subtle/60 p-4">
+            <legend className="text-sm font-medium text-foreground">
+              Shared by organisations with common security / compliance needs?
+            </legend>
+            <p className="mt-1 text-xs text-muted">
+              Choose Yes for consortia such as affiliated colleges, partner
+              banks, or healthcare networks (used to evaluate Community Cloud).
+            </p>
+            <div className="mt-3 flex flex-wrap gap-4">
+              <label className="inline-flex items-center gap-2 text-sm text-foreground cursor-pointer">
+                <input
+                  type="radio"
+                  name="sharedByCommonOrgGroup"
+                  value="yes"
+                  checked={form.sharedByCommonOrgGroup === true}
+                  onChange={() => {
+                    setForm((prev) => ({
+                      ...prev,
+                      sharedByCommonOrgGroup: true,
+                    }));
+                    setValidatedOutput(null);
+                    setRecommendation(null);
+                  }}
+                  className="h-4 w-4 accent-accent"
+                />
+                <span>Yes</span>
+              </label>
+              <label className="inline-flex items-center gap-2 text-sm text-foreground cursor-pointer">
+                <input
+                  type="radio"
+                  name="sharedByCommonOrgGroup"
+                  value="no"
+                  checked={form.sharedByCommonOrgGroup === false}
+                  onChange={() => {
+                    setForm((prev) => ({
+                      ...prev,
+                      sharedByCommonOrgGroup: false,
+                    }));
+                    setValidatedOutput(null);
+                    setRecommendation(null);
                   }}
                   className="h-4 w-4 accent-accent"
                 />
@@ -748,11 +923,16 @@ export function WorkloadForm() {
           className="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-medium text-white transition-opacity hover:opacity-90 cursor-pointer"
         >
           <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-          Validate Workload Input
+          Validate & Get Recommendation
         </button>
       </div>
 
-      {/* Validated payload preview (ready for Phase 3–4 APIs) */}
+      {/* Phase 3 Recommendation results */}
+      {recommendation && (
+        <RecommendationPanel recommendation={recommendation} />
+      )}
+
+      {/* Validated payload preview (ready for Phase 4 APIs) */}
       {validatedOutput && (
         <section
           aria-live="polite"

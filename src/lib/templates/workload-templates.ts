@@ -1,4 +1,5 @@
 import type {
+  ApplicationApproachOption,
   TrafficStats,
   WorkloadFormState,
   WorkloadInput,
@@ -8,6 +9,27 @@ import type {
 } from "@/types/workload";
 
 export const HOURS_IN_DAY = 24;
+
+export const APPLICATION_APPROACH_OPTIONS: readonly ApplicationApproachOption[] = [
+  {
+    value: "existing-software",
+    label: "Use an existing complete software product",
+    description:
+      "Subscribe to ready-made software (e.g., managed ERP, email, or CRM) with no server or app code to maintain.",
+  },
+  {
+    value: "custom-app",
+    label: "Deploy a custom application",
+    description:
+      "Build and push your own code without managing virtual machines, patching, or OS settings.",
+  },
+  {
+    value: "infrastructure-control",
+    label: "Require direct infrastructure / OS control",
+    description:
+      "Manage VMs directly with root access, custom OS packages, kernel tuning, or specialised runtimes.",
+  },
+] as const;
 
 export const WORKLOAD_TYPE_OPTIONS: readonly WorkloadTypeOption[] = [
   {
@@ -134,6 +156,9 @@ export const WORKLOAD_TEMPLATES: readonly WorkloadTemplate[] = [
       dataTransferGb: 250,
       requiresOsControl: false,
       mustStayOnCampus: true,
+      applicationApproach: "existing-software",
+      usesPublicCloudResources: false,
+      sharedByCommonOrgGroup: false,
       workloadType: "campus-erp",
       templateId: "college-erp",
       hourlyTraffic: [
@@ -156,6 +181,9 @@ export const WORKLOAD_TEMPLATES: readonly WorkloadTemplate[] = [
       dataTransferGb: 600,
       requiresOsControl: true,
       mustStayOnCampus: false,
+      applicationApproach: "infrastructure-control",
+      usesPublicCloudResources: true,
+      sharedByCommonOrgGroup: false,
       workloadType: "food-delivery",
       templateId: "food-delivery",
       hourlyTraffic: [
@@ -178,6 +206,9 @@ export const WORKLOAD_TEMPLATES: readonly WorkloadTemplate[] = [
       dataTransferGb: 1200,
       requiresOsControl: false,
       mustStayOnCampus: false,
+      applicationApproach: "custom-app",
+      usesPublicCloudResources: true,
+      sharedByCommonOrgGroup: false,
       workloadType: "ecommerce",
       templateId: "ecommerce",
       hourlyTraffic: [
@@ -200,6 +231,9 @@ export const WORKLOAD_TEMPLATES: readonly WorkloadTemplate[] = [
       dataTransferGb: 150,
       requiresOsControl: false,
       mustStayOnCampus: true,
+      applicationApproach: "custom-app",
+      usesPublicCloudResources: true,
+      sharedByCommonOrgGroup: false,
       workloadType: "student-portal",
       templateId: "student-portal",
       hourlyTraffic: [
@@ -222,6 +256,9 @@ export const WORKLOAD_TEMPLATES: readonly WorkloadTemplate[] = [
       dataTransferGb: 100,
       requiresOsControl: false,
       mustStayOnCampus: false,
+      applicationApproach: "custom-app",
+      usesPublicCloudResources: true,
+      sharedByCommonOrgGroup: false,
       workloadType: "web-app",
       templateId: "custom",
       hourlyTraffic: Array.from({ length: HOURS_IN_DAY }, (_, hour) => {
@@ -255,6 +292,9 @@ export function workloadInputToFormState(input: WorkloadInput): WorkloadFormStat
     dataTransferGb: String(input.dataTransferGb),
     requiresOsControl: input.requiresOsControl,
     mustStayOnCampus: input.mustStayOnCampus,
+    applicationApproach: input.applicationApproach,
+    usesPublicCloudResources: input.usesPublicCloudResources,
+    sharedByCommonOrgGroup: input.sharedByCommonOrgGroup,
     workloadType: input.workloadType,
     templateId: input.templateId,
     hourlyTraffic: input.hourlyTraffic.map((value) => String(value)),

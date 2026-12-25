@@ -22,6 +22,21 @@ export type WorkloadType =
   | "api-backend"
   | "saas-product";
 
+/**
+ * Primary delivery intent used by the Phase 3 recommendation engine
+ * to distinguish SaaS, PaaS, and IaaS workloads cleanly.
+ */
+export type ApplicationApproach =
+  | "existing-software"
+  | "custom-app"
+  | "infrastructure-control";
+
+export interface ApplicationApproachOption {
+  readonly value: ApplicationApproach;
+  readonly label: string;
+  readonly description: string;
+}
+
 export interface WorkloadTypeOption {
   readonly value: WorkloadType;
   readonly label: string;
@@ -41,6 +56,12 @@ export interface WorkloadInput {
   dataTransferGb: number;
   requiresOsControl: boolean;
   mustStayOnCampus: boolean;
+  /** How the team intends to acquire or operate the software */
+  applicationApproach: ApplicationApproach;
+  /** Whether campus data must also connect to public cloud services/bursting */
+  usesPublicCloudResources: boolean;
+  /** Whether infrastructure is shared by organizations with common security/compliance needs */
+  sharedByCommonOrgGroup: boolean;
   workloadType: WorkloadType;
   templateId: WorkloadTemplateId;
   /** Exactly 24 hourly traffic values in req/s, indexed 0 (00:00) to 23 (23:00) */
@@ -61,6 +82,9 @@ export interface WorkloadFormState {
   dataTransferGb: string;
   requiresOsControl: boolean;
   mustStayOnCampus: boolean;
+  applicationApproach: ApplicationApproach;
+  usesPublicCloudResources: boolean;
+  sharedByCommonOrgGroup: boolean;
   workloadType: WorkloadType;
   templateId: WorkloadTemplateId;
   hourlyTraffic: string[];
@@ -83,6 +107,7 @@ export interface WorkloadFieldErrors {
   peakRps?: string;
   storageGb?: string;
   dataTransferGb?: string;
+  applicationApproach?: string;
   workloadType?: string;
   hourlyTrafficSummary?: string;
   hourlyTraffic: Array<string | null>;
