@@ -14,11 +14,11 @@ Status legend:
 | Project name | `CloudWise` | COMPLETE |
 | Problem statement chosen | `2 — CloudWise` | COMPLETE |
 | Student name | `Geeteshwer Vashishth` | COMPLETE |
-| Full university roll number | Missing (only suffix `64` exists in code) | OWNER ACTION REQUIRED |
+| Full university roll number | `2500321540064` | COMPLETE |
 | Short overview (≤ 15 words) | *"Recommends cloud models, compares fictional INR costs, simulates elastic scaling, and compares saved scenarios."* (14 words) | COMPLETE |
 | GitHub repository URL | https://github.com/Geeteshwer/Cloudwise_Hackathon (verified `HTTP 200`, public) | COMPLETE |
-| Live Vercel frontend URL | Not stored in repo, git history, or `.vercel/` | OWNER ACTION REQUIRED |
-| Live health endpoint URL | Pending live Vercel URL (`https://<domain>/api/health`) | OWNER ACTION REQUIRED |
+| Live Vercel frontend URL | https://cloudwise-hackathon-9jqk.vercel.app (verified `HTTP 200`) | COMPLETE |
+| Live health endpoint URL | https://cloudwise-hackathon-9jqk.vercel.app/api/health (live `HTTP 200`; redeploy + `STUDENT_ROLL_NO` needed for new fields) | OWNER ACTION REQUIRED |
 | Demo video URL (2–3 min) | Script ready at [`docs/demo-script.md`](demo-script.md); video not yet recorded | OWNER ACTION REQUIRED |
 | Evaluator test login required? | **No** — app has no authentication; all pages and `/scenario/[uuid]` links are publicly readable | COMPLETE |
 
@@ -41,16 +41,14 @@ Status legend:
 
 ## 3. Health Endpoint Audit (`GET /api/health`)
 
-| Check | Expected (Assignment) | Actual (Local `src/app/api/health/route.ts`) | Status |
-|---|---|---|---|
-| HTTP status | `200 OK` | `200 OK` (`Cache-Control: no-store, max-age=0`) | COMPLETE |
-| Problem number | `problem: 2` | `problemNumber: 2` *(field name mismatch)* | OWNER ACTION REQUIRED |
-| Full roll number | `roll_no: "<full roll>"` | `rollNumberSuffix: "64"` *(missing full roll no. & field name mismatch)* | OWNER ACTION REQUIRED |
-| Git commit hash | `commit: "<sha>"` | `commitHash: "local-dev"` locally / 7-char `VERCEL_GIT_COMMIT_SHA` on Vercel *(field name mismatch)* | OWNER ACTION REQUIRED |
-| No secrets leaked | Zero credentials/env values | Confirmed clean | COMPLETE |
-| Deployed health endpoint check | Same JSON on live Vercel URL | Live Vercel URL not provided yet | NEEDS VERIFICATION |
-
-> Do **not** change `src/app/api/health/route.ts` until you supply the full university roll number and approve adding `roll_no`, `problem`, and `commit` (keeping existing keys alongside them for backwards compatibility with `HealthStatusCard.tsx`).
+| Check | Expected (Assignment) | Local Updated Code (`src/app/api/health/route.ts`) | Live Vercel (`301c781`) | Status |
+|---|---|---|---|---|
+| HTTP status | `200 OK` | `200 OK` (`Cache-Control: no-store, max-age=0`) | `200 OK` (`Cache-Control: no-store, max-age=0`) | COMPLETE |
+| Problem number | `problem: 2` | `problem: 2` (plus legacy `problemNumber: 2`) | Only `problemNumber: 2` | OWNER ACTION REQUIRED (redeploy) |
+| Full roll number | `roll_no: "2500321540064"` | `roll_no` read from `STUDENT_ROLL_NO` | Missing (only `rollNumberSuffix: "64"`) | OWNER ACTION REQUIRED (set env + redeploy) |
+| Git commit hash | `commit: "<full 40-char SHA>"` | Full `VERCEL_GIT_COMMIT_SHA` (fallbacks: `GIT_COMMIT_SHA`, `GITHUB_SHA`) | Only 7-char `commitHash: "301c781"` | OWNER ACTION REQUIRED (redeploy) |
+| Missing prod vars guard | Safe error (never `local-dev`) | Returns `503` naming missing key(s) only | N/A | COMPLETE |
+| No secrets leaked | Zero credentials/env values | Confirmed clean | Confirmed clean | COMPLETE |
 
 ---
 
@@ -71,23 +69,23 @@ Status legend:
 
 ## 5. Deployment Route Audit (Live Vercel)
 
-| Route / API | Local Prod Build | Live Vercel Status |
+| Route / API | Local Prod Build | Live Vercel Status (`cloudwise-hackathon-9jqk.vercel.app`) |
 |---|---|---|
-| `/` | `HTTP 200` (static) | NEEDS VERIFICATION |
-| `/estimator` | `HTTP 200` (static) | NEEDS VERIFICATION |
-| `/how-we-decide` | `HTTP 200` (static) | NEEDS VERIFICATION |
-| `/costs` | `HTTP 200` (static) | NEEDS VERIFICATION |
-| `/scaling` | `HTTP 200` (static) | NEEDS VERIFICATION |
-| `/scenarios` | `HTTP 200` (static) | NEEDS VERIFICATION |
-| `/scenario/[id]` | Dynamic SSR (`await connection()`) | NEEDS VERIFICATION |
-| `/compare` | `HTTP 200` (static) | NEEDS VERIFICATION |
-| `/about` | `HTTP 200` (static) | NEEDS VERIFICATION |
-| `GET /api/health` | `HTTP 200` | NEEDS VERIFICATION |
-| `POST /api/estimate` | Verified in smoke tests | NEEDS VERIFICATION |
-| `POST /api/scaling-simulation` | Verified in build/tests | NEEDS VERIFICATION |
-| `GET/POST /api/scenarios` | `HTTP 200` (`total=0`) | NEEDS VERIFICATION |
-| `GET/DELETE /api/scenarios/[id]` | Verified in build/tests | NEEDS VERIFICATION |
-| `GET /api/scenarios/compare` | Verified in build/tests | NEEDS VERIFICATION |
+| `/` | `HTTP 200` (static) | `HTTP 200` · HSTS, CSP, nosniff, DENY · no error |
+| `/estimator` | `HTTP 200` (static) | `HTTP 200` · HSTS, CSP, nosniff, DENY · no error |
+| `/how-we-decide` | `HTTP 200` (static) | `HTTP 200` · HSTS, CSP, nosniff, DENY · no error |
+| `/costs` | `HTTP 200` (static) | `HTTP 200` · HSTS, CSP, nosniff, DENY · no error |
+| `/scaling` | `HTTP 200` (static) | `HTTP 200` · HSTS, CSP, nosniff, DENY · no error |
+| `/scenarios` | `HTTP 200` (static) | `HTTP 200` · HSTS, CSP, nosniff, DENY · no error |
+| `/scenario/[id]` | Dynamic SSR (`await connection()`) | Skipped (0 existing production scenarios; no data mutated) |
+| `/compare` | `HTTP 200` (static) | `HTTP 200` · HSTS, CSP, nosniff, DENY · no error |
+| `/about` | `HTTP 200` (static) | `HTTP 200` · HSTS, CSP, nosniff, DENY · no error |
+| `GET /api/health` | `HTTP 200` (with env vars) / `503` (missing prod env) | `HTTP 200` (`no-store`; matches pushed `301c781`, redeploy needed for new fields) |
+| `POST /api/estimate` | Verified in smoke tests | Not invoked on prod in this read-only audit |
+| `POST /api/scaling-simulation` | Verified in build/tests | Not invoked on prod in this read-only audit |
+| `GET /api/scenarios` | `HTTP 200` (`total=0`) | `HTTP 200` (`no-store`, `success: true`, `total: 0`) |
+| `GET/DELETE /api/scenarios/[id]` | Verified in build/tests | Not invoked on prod (read-only audit, 0 rows) |
+| `GET /api/scenarios/compare` | Verified in build/tests | Not invoked on prod (read-only audit, 0 rows) |
 
 ---
 

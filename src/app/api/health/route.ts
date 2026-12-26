@@ -1,37 +1,26 @@
 import { NextResponse } from "next/server";
-import { APP_INFO } from "@/config/app";
-import { STUDENT_VARIANT } from "@/config/variant";
+import { buildHealthPayload } from "@/lib/health/build-health-payload";
 import { NO_STORE_HEADERS } from "@/lib/security/http";
 
 /**
  * GET /api/health
  *
  * Confirms that the CloudWise backend API is running.
- * Returns structured JSON including application metadata, Problem Statement 2,
- * roll number suffix (64), variant mapping status, and git commit hash (when
- * provided by the hosting platform or environment).
+ * Returns the required evaluation fields (roll_no, problem, full commit SHA)
+ * alongside all existing dashboard fields without leaking secrets.
  */
 export async function GET() {
-  const commitHash =
-    process.env.VERCEL_GIT_COMMIT_SHA ??
-    process.env.GIT_COMMIT_SHA ??
-    process.env.GITHUB_SHA ??
-    null;
+  const result = buildHealthPayload({
+    NODE_ENV: process.env.NODE_ENV,
+    VERCEL_ENV: process.env.VERCEL_ENV,
+    STUDENT_ROLL_NO: process.env.STUDENT_ROLL_NO,
+    VERCEL_GIT_COMMIT_SHA: process.env.VERCEL_GIT_COMMIT_SHA,
+    GIT_COMMIT_SHA: process.env.GIT_COMMIT_SHA,
+    GITHUB_SHA: process.env.GITHUB_SHA,
+  });
 
-  return NextResponse.json(
-    {
-      status: "ok",
-      application: APP_INFO.name,
-      version: APP_INFO.version,
-      problemNumber: APP_INFO.problemNumber,
-      rollNumberSuffix: STUDENT_VARIANT.rollNumberSuffix,
-      variant: {
-        isMapped: STUDENT_VARIANT.isMapped,
-        statusLabel: STUDENT_VARIANT.statusLabel,
-      },
-      commitHash: commitHash ? commitHash.slice(0, 7) : "local-dev",
-      timestamp: new Date().toISOString(),
-    },
-    { status: 200, headers: NO_STORE_HEADERS }
-  );
+  return NextResponse.json(result.body, {
+    status: result.statusCode,
+    headers: NO_STORE_HEADERS,
+  });
 }

@@ -9,7 +9,7 @@
 - **Project name:** CloudWise
 - **Problem chosen:** `2 — CloudWise`
 - **Author:** Geeteshwer Vashishth (`B.Tech CSE-DS, 2nd Year`, ABES Engineering College)
-- **Full university roll number:** `[OWNER_ACTION_REQUIRED: Insert full university roll number]`
+- **Full university roll number:** `2500321540064`
 - **Roll number suffix (configured in code):** `64` (`src/config/variant.ts`)
 - **Project summary:** Recommends cloud models, compares fictional INR costs, simulates elastic scaling, and compares saved scenarios. *(14 words)*
 
@@ -188,7 +188,8 @@ Unit tests live under `src/lib/**/__tests__/*.test.ts` (6 suites, **53 tests** c
 | `DATABASE_URL` | **Yes** (for scenarios & DB) | Vercel runtime & local dev (`src/db/index.ts`) | Pooled Neon PostgreSQL connection string (`-pooler.` hostname) |
 | `DATABASE_URL_UNPOOLED` | Migrations only | Local CLI (`drizzle.config.ts`, `src/db/migrate.ts`) | Direct unpooled Neon connection string for schema DDL |
 | `NEXT_PUBLIC_APP_URL` | Optional | Client/share URL config | Public base URL override (defaults to `window.location.origin` in browser) |
-| `GIT_COMMIT_SHA` | Optional | `src/app/api/health/route.ts` | Manual commit SHA override (Vercel sets `VERCEL_GIT_COMMIT_SHA` automatically) |
+| `STUDENT_ROLL_NO` | **Yes** (production) | `src/app/api/health/route.ts` | Full university roll number returned as `roll_no` by `GET /api/health` |
+| `GIT_COMMIT_SHA` | Optional | `src/app/api/health/route.ts` | Manual full commit SHA override (Vercel sets `VERCEL_GIT_COMMIT_SHA` automatically) |
 
 ### API endpoints (extracted from `src/app/api/**/route.ts`)
 
@@ -196,7 +197,7 @@ All endpoints require **no authentication** and return JSON with structured stat
 
 | Method & Path | Purpose | Auth | Request Format | Response Behavior |
 |---|---|---|---|---|
-| `GET /api/health` | Backend liveness, problem metadata, variant status & commit hash | None | No body | `200`: `{ status, application, version, problemNumber, rollNumberSuffix, variant, commitHash, timestamp }`. *Note: see Health Endpoint Audit in submission checklist regarding `roll_no` / `problem` / `commit` field names.* |
+| `GET /api/health` | Backend liveness, required evaluation fields (`roll_no`, `problem`, `commit`), variant status & legacy fields | None | No body | `200`: `{ status, application, version, roll_no, problem, commit, problemNumber, rollNumberSuffix, variant, commitHash, timestamp }` · `503`: safe error if required production env vars are missing |
 | `POST /api/estimate` | Validate workload, generate service/deployment recommendation & 5-way monthly cost comparison | None | JSON `WorkloadInput` (max `64 KB`) | `200`: `{ ok: true, workload, recommendation, costComparison, generatedAt }` · `400`: invalid JSON / validation failure · `413`: > 64 KB · `500`: safe generic error |
 | `POST /api/scaling-simulation` | Run causal 24-hour Fixed vs Elastic scaling simulation (1h lag, SLA breaches) | None | JSON `WorkloadInput` or `{ workload, profileId }` (`iaas-small` \| `iaas-medium` \| `iaas-large` \| `paas`), max `64 KB` | `200`: `{ ok: true, workload, simulation, generatedAt }` · `400`: invalid input / `profileId` · `413`: > 64 KB · `500`: safe generic error |
 | `GET /api/scenarios` | Paginated summary list of saved scenarios from Neon PostgreSQL | None | Query: `limit` (default `20`, clamped `1–100`), `offset` (default `0`, clamped `0–100000`) | `200`: `{ success: true, scenarios, total, limit, offset }` · `500`: safe generic error |
@@ -226,8 +227,8 @@ All endpoints require **no authentication** and return JSON with structured stat
 | Resource | Link | Status |
 |---|---|---|
 | **GitHub repository** | https://github.com/Geeteshwer/Cloudwise_Hackathon | Verified (`HTTP 200`, public) |
-| **Live frontend (Vercel)** | `[OWNER_ACTION_REQUIRED: Paste verified Vercel production URL]` | Needs verification |
-| **Live health endpoint** | `[OWNER_ACTION_REQUIRED: Paste https://<your-domain>/api/health]` | Needs verification |
+| **Live frontend (Vercel)** | https://cloudwise-hackathon-9jqk.vercel.app | Live (`HTTP 200`) |
+| **Live health endpoint** | https://cloudwise-hackathon-9jqk.vercel.app/api/health | Live (`HTTP 200` — redeploy needed for updated fields) |
 | **Demo video (2–3 min)** | `[OWNER_ACTION_REQUIRED: Paste recorded demo video link]` | Not yet recorded |
 | **Demo script** | [`docs/demo-script.md`](docs/demo-script.md) | Ready |
 | **Submission checklist** | [`docs/submission-checklist.md`](docs/submission-checklist.md) | Ready |
@@ -242,7 +243,7 @@ All endpoints require **no authentication** and return JSON with structured stat
 
 > I declare that this submission represents my individual hackathon project, subject to the AI assistance disclosed below.
 >
-> **Name:** Geeteshwer Vashishth · **Roll No.:** `[Insert full roll number]` · **Date:** `[Insert submission date]`
+> **Name:** Geeteshwer Vashishth · **Roll No.:** `2500321540064` · **Date:** `[Insert submission date]`
 
 ### AI tools disclosure
 
