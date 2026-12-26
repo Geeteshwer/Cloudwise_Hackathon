@@ -220,7 +220,7 @@ export function CompareTable({ report }: CompareTableProps) {
             <tr className="border-b border-border bg-surface-subtle">
               <th
                 scope="col"
-                className="w-56 px-5 py-3.5 text-[11px] font-semibold uppercase tracking-wider text-muted"
+                className="sticky start-0 z-10 w-52 bg-surface-subtle px-4 py-3.5 text-[11px] font-semibold uppercase tracking-wider text-muted sm:w-56 sm:px-5"
               >
                 Metric
               </th>
@@ -281,7 +281,7 @@ function GroupRows({
         <tr key={row.label} className="hover:bg-surface-subtle/40">
           <th
             scope="row"
-            className="px-5 py-3 font-medium text-foreground"
+            className="sticky start-0 z-10 bg-surface px-4 py-3 font-medium text-foreground sm:px-5"
           >
             {row.label}
           </th>

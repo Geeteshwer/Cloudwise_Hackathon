@@ -16,10 +16,17 @@ function formatPdfNumber(value: number | null, suffix = ""): string {
   }).format(value)}${suffix}`;
 }
 
+function sanitizePdfText(text: string): string {
+  return text.replace(/₹/g, "INR ");
+}
+
 /**
- * Generates and downloads a real PDF comparison report directly from the
- * currently selected saved scenarios. Uses dynamic imports so jsPDF is only
- * downloaded when a user clicks Export PDF.
+ * Generates and downloads a formatted, presentation-ready PDF comparison report
+ * directly in the browser from the currently selected saved scenarios.
+ *
+ * Uses dynamic imports so jsPDF + autotable never bloat the initial page bundle.
+ * Built-in Helvetica fonts are used with "INR " currency formatting so no missing
+ * Unicode glyph boxes appear across PDF viewers.
  */
 export async function exportComparisonPdf(
   report: ScenarioComparisonReport
@@ -34,58 +41,150 @@ export async function exportComparisonPdf(
   });
 
   const pageWidth = doc.internal.pageSize.getWidth();
+  const pageHeight = doc.internal.pageSize.getHeight();
   const margin = 36;
   const contentWidth = pageWidth - margin * 2;
   const scenarios = report.scenarios;
-  const cols = scenarios.map((s) => s.title);
+  const cols = scenarios.map((s) =>
+    s.title.length > 26 ? `${s.title.slice(0, 24)}…` : s.title
+  );
 
-  // Header
+  // Branded header banner
+  doc.setFillColor(15, 23, 42);
+  doc.rect(0, 0, pageWidth, 74, "F");
   doc.setFillColor(37, 99, 235);
-  doc.rect(0, 0, pageWidth, 68, "F");
+  doc.rect(0, 74, pageWidth, 4, "F");
 
   doc.setTextColor(255, 255, 255);
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(18);
-  doc.text("CloudWise — Scenario Comparison Report", margin, 32);
+  doc.setFontSize(19);
+  doc.text("CloudWise", margin, 32);
 
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(10);
+  doc.setFontSize(11);
+  doc.setTextColor(191, 219, 254);
+  doc.text("Scenario Comparison & Cloud Decision Report", margin + 96, 32);
+
   const generatedLabel = new Intl.DateTimeFormat("en-IN", {
     dateStyle: "long",
     timeStyle: "short",
   }).format(new Date(report.generatedAt));
+  doc.setFontSize(9);
+  doc.setTextColor(203, 213, 225);
   doc.text(
-    `ABES Engineering College · Problem Statement 2 · Generated ${generatedLabel}`,
+    `ABES Engineering College  |  Problem Statement 2  |  Generated: ${generatedLabel}`,
     margin,
-    50
+    54
   );
 
-  doc.setTextColor(15, 23, 42);
-  let y = 92;
+  let y = 98;
 
-  // Selected scenarios summary
+  // Executive KPI summary strip (4 balanced cards)
+  const kpiGap = 10;
+  const kpiWidth = (contentWidth - kpiGap * 3) / 4;
+  const kpiHeight = 52;
+  const kpis = [
+    {
+      label: "SCENARIOS COMPARED",
+      value: `${scenarios.length} Saved Scenarios`,
+      sub: "Loaded from Neon PostgreSQL",
+    },
+    {
+      label: "LOWEST MONTHLY OPTION",
+      value:
+        report.leaders.cheapestInfrastructure.value !== null
+          ? formatPdfCurrency(report.leaders.cheapestInfrastructure.value)
+          : "N/A",
+      sub:
+        report.leaders.cheapestInfrastructure.winnerTitles.join(" & ") || "N/A",
+    },
+    {
+      label: "FEWEST SLA BREACHES",
+      value:
+        report.leaders.lowestSlaBreaches.value !== null
+          ? `${report.leaders.lowestSlaBreaches.value} hr(s) / 24h`
+          : "N/A",
+      sub: report.leaders.lowestSlaBreaches.winnerTitles.join(" & ") || "N/A",
+    },
+    {
+      label: "TOP SCALING SAVINGS",
+      value:
+        report.leaders.highestScalingSavings.value !== null
+          ? formatPdfCurrency(report.leaders.highestScalingSavings.value)
+          : "N/A",
+      sub:
+        report.leaders.highestScalingSavings.winnerTitles.join(" & ") || "N/A",
+    },
+  ];
+
+  kpis.forEach((kpi, index) => {
+    const x = margin + index * (kpiWidth + kpiGap);
+    doc.setFillColor(248, 250, 252);
+    doc.setDrawColor(226, 232, 240);
+    doc.roundedRect(x, y, kpiWidth, kpiHeight, 5, 5, "FD");
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(6.5);
+    doc.setTextColor(100, 116, 139);
+    doc.text(kpi.label, x + 8, y + 14);
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(10.5);
+    doc.setTextColor(15, 23, 42);
+    doc.text(doc.splitTextToSize(kpi.value, kpiWidth - 16)[0] ?? kpi.value, x + 8, y + 30);
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(7.5);
+    doc.setTextColor(71, 85, 105);
+    doc.text(doc.splitTextToSize(kpi.sub, kpiWidth - 16)[0] ?? kpi.sub, x + 8, y + 43);
+  });
+
+  y += kpiHeight + 18;
+
+  // Compared scenario full titles
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(12);
-  doc.text(`Compared Scenarios (${scenarios.length})`, margin, y);
-  y += 14;
+  doc.setFontSize(10);
+  doc.setTextColor(15, 23, 42);
+  doc.text("Included Scenarios", margin, y);
+  y += 12;
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(9.5);
-  const namesLine = scenarios.map((s, idx) => `${idx + 1}. ${s.title}`).join("   |   ");
-  const wrappedNames = doc.splitTextToSize(namesLine, contentWidth) as string[];
-  doc.text(wrappedNames, margin, y);
-  y += wrappedNames.length * 12 + 8;
+  doc.setFontSize(8.5);
+  doc.setTextColor(71, 85, 105);
+  const scenarioLine = scenarios
+    .map((s, idx) => `${idx + 1}. ${s.title} (${s.projectName})`)
+    .join("   |   ");
+  const wrappedScenarios = doc.splitTextToSize(
+    scenarioLine,
+    contentWidth
+  ) as string[];
+  doc.text(wrappedScenarios, margin, y);
+  y += wrappedScenarios.length * 11 + 10;
 
-  // Helper to get next table Y position safely from jsPDF autotable metadata
-  const getLastY = (): number => {
+  const getNextY = (fallback: number): number => {
     const withTable = doc as unknown as { lastAutoTable?: { finalY?: number } };
-    return (withTable.lastAutoTable?.finalY ?? y) + 22;
+    return (withTable.lastAutoTable?.finalY ?? fallback) + 18;
   };
 
-  // 1. Workload Details Table
+  const sharedTableOptions = {
+    margin: { left: margin, right: margin, bottom: 38 },
+    showHead: "everyPage" as const,
+    rowPageBreak: "avoid" as const,
+    styles: {
+      fontSize: scenarios.length >= 4 ? 7.5 : 8.2,
+      cellPadding: 5,
+      overflow: "linebreak" as const,
+    },
+    columnStyles: {
+      0: { cellWidth: scenarios.length >= 4 ? 140 : 160, fontStyle: "bold" as const },
+    },
+    alternateRowStyles: { fillColor: [248, 250, 252] as [number, number, number] },
+  };
+
+  // 1. Workload Summary Table
   autoTable(doc, {
+    ...sharedTableOptions,
     startY: y,
-    margin: { left: margin, right: margin },
-    head: [["Workload Metric", ...cols]],
+    head: [["1. Workload Summary", ...cols]],
     body: [
       ["Project Name", ...scenarios.map((s) => s.projectName)],
       ["Workload Type", ...scenarios.map((s) => s.workloadType)],
@@ -94,21 +193,19 @@ export async function exportComparisonPdf(
       ["Peak RPS", ...scenarios.map((s) => formatPdfNumber(s.peakRps, " req/s"))],
       ["Storage", ...scenarios.map((s) => formatPdfNumber(s.storageGb, " GB"))],
       [
-        "Monthly Egress",
+        "Monthly Data Transfer",
         ...scenarios.map((s) => formatPdfNumber(s.dataTransferGb, " GB")),
       ],
     ],
-    headStyles: { fillColor: [30, 41, 59], fontSize: 8.5 },
-    bodyStyles: { fontSize: 8.5 },
-    alternateRowStyles: { fillColor: [248, 250, 252] },
+    headStyles: { fillColor: [30, 41, 59] },
   });
-  y = getLastY();
+  y = getNextY(y);
 
   // 2. Cloud Recommendations Table
   autoTable(doc, {
+    ...sharedTableOptions,
     startY: y,
-    margin: { left: margin, right: margin },
-    head: [["Recommendation Metric", ...cols]],
+    head: [["2. Cloud Recommendations", ...cols]],
     body: [
       [
         "Service Model",
@@ -137,17 +234,15 @@ export async function exportComparisonPdf(
         ),
       ],
     ],
-    headStyles: { fillColor: [37, 99, 235], fontSize: 8.5 },
-    bodyStyles: { fontSize: 8.5 },
-    alternateRowStyles: { fillColor: [248, 250, 252] },
+    headStyles: { fillColor: [37, 99, 235] },
   });
-  y = getLastY();
+  y = getNextY(y);
 
-  // 3. Monthly Cost Comparison Table (ABES Rate Card)
+  // 3. Five-Way Monthly Cost Comparison Table
   autoTable(doc, {
+    ...sharedTableOptions,
     startY: y,
-    margin: { left: margin, right: margin },
-    head: [["Monthly Cost Comparison (ABES Rate Card)", ...cols]],
+    head: [["3. Monthly Cost Comparison (ABES Rate Card)", ...cols]],
     body: [
       [
         "On-Demand IaaS",
@@ -175,7 +270,7 @@ export async function exportComparisonPdf(
         "Cost Per User (Cheapest)",
         ...scenarios.map((s) =>
           s.costPerUserInr !== null
-            ? `${formatPdfCurrency(s.costPerUserInr)}/user`
+            ? `${formatPdfCurrency(s.costPerUserInr)}/user/mo`
             : "N/A"
         ),
       ],
@@ -188,17 +283,15 @@ export async function exportComparisonPdf(
         ),
       ],
     ],
-    headStyles: { fillColor: [4, 120, 87], fontSize: 8.5 },
-    bodyStyles: { fontSize: 8.5 },
-    alternateRowStyles: { fillColor: [248, 250, 252] },
+    headStyles: { fillColor: [4, 120, 87] },
   });
-  y = getLastY();
+  y = getNextY(y);
 
-  // 4. Elastic Scaling Comparison Table
+  // 4. Elastic Scaling Metrics Table
   autoTable(doc, {
+    ...sharedTableOptions,
     startY: y,
-    margin: { left: margin, right: margin },
-    head: [["Elastic Scaling Comparison (720 hrs/mo)", ...cols]],
+    head: [["4. Elastic Scaling Comparison (30 Days = 720 Hours)", ...cols]],
     body: [
       [
         "Compute Profile",
@@ -237,77 +330,129 @@ export async function exportComparisonPdf(
         ),
       ],
     ],
-    headStyles: { fillColor: [180, 83, 9], fontSize: 8.5 },
-    bodyStyles: { fontSize: 8.5 },
-    alternateRowStyles: { fillColor: [248, 250, 252] },
+    headStyles: { fillColor: [180, 83, 9] },
   });
-  y = getLastY();
+  y = getNextY(y);
 
-  // 5. Final Decision Summary
-  if (y + 110 > doc.internal.pageSize.getHeight() - margin) {
+  // 5. Decision Leaders & Verdict (keep heading + verdict together)
+  if (y + 150 > pageHeight - 40) {
     doc.addPage();
-    y = margin + 12;
+    y = margin + 8;
   }
 
   doc.setFont("helvetica", "bold");
   doc.setFontSize(12);
-  doc.text("Deterministic Decision Summary", margin, y);
-  y += 16;
+  doc.setTextColor(15, 23, 42);
+  doc.text("5. Deterministic Decision Summary", margin, y);
+  y += 15;
+
+  doc.setFillColor(239, 246, 255);
+  doc.setDrawColor(147, 197, 253);
+  const verdictWrapped = doc.splitTextToSize(
+    sanitizePdfText(report.verdict.explanation),
+    contentWidth - 20
+  ) as string[];
+  const boxHeight = 30 + verdictWrapped.length * 11;
+  doc.roundedRect(margin, y, contentWidth, boxHeight, 5, 5, "FD");
 
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(10);
-  doc.text(report.verdict.headline, margin, y);
-  y += 14;
+  doc.setFontSize(9.5);
+  doc.setTextColor(29, 78, 216);
+  doc.text(sanitizePdfText(report.verdict.headline), margin + 10, y + 15);
 
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(9);
-  const verdictLines = doc.splitTextToSize(
-    report.verdict.explanation,
-    contentWidth
-  ) as string[];
-  doc.text(verdictLines, margin, y);
-  y += verdictLines.length * 12 + 10;
+  doc.setFontSize(8.2);
+  doc.setTextColor(30, 41, 59);
+  doc.text(verdictWrapped, margin + 10, y + 29);
+  y += boxHeight + 14;
 
   autoTable(doc, {
     startY: y,
-    margin: { left: margin, right: margin },
-    head: [["Dimension", "Leading Scenario(s)", "Detail"]],
+    margin: { left: margin, right: margin, bottom: 38 },
+    showHead: "everyPage",
+    rowPageBreak: "avoid",
+    head: [["Decision Dimension", "Leading Scenario(s)", "Summary"]],
     body: [
       [
         report.leaders.cheapestInfrastructure.label,
         report.leaders.cheapestInfrastructure.winnerTitles.join(" & ") || "N/A",
-        report.leaders.cheapestInfrastructure.detail.replace(/₹/g, "INR "),
+        sanitizePdfText(report.leaders.cheapestInfrastructure.detail),
       ],
       [
         report.leaders.bestCostEfficiency.label,
         report.leaders.bestCostEfficiency.winnerTitles.join(" & ") || "N/A",
-        report.leaders.bestCostEfficiency.detail.replace(/₹/g, "INR "),
+        sanitizePdfText(report.leaders.bestCostEfficiency.detail),
       ],
       [
         report.leaders.lowestSlaBreaches.label,
         report.leaders.lowestSlaBreaches.winnerTitles.join(" & ") || "N/A",
-        report.leaders.lowestSlaBreaches.detail.replace(/₹/g, "INR "),
+        sanitizePdfText(report.leaders.lowestSlaBreaches.detail),
       ],
       [
         report.leaders.highestScalingSavings.label,
         report.leaders.highestScalingSavings.winnerTitles.join(" & ") || "N/A",
-        report.leaders.highestScalingSavings.detail.replace(/₹/g, "INR "),
+        sanitizePdfText(report.leaders.highestScalingSavings.detail),
       ],
     ],
-    headStyles: { fillColor: [15, 23, 42], fontSize: 8.5 },
-    bodyStyles: { fontSize: 8.5 },
+    styles: { fontSize: 8.2, cellPadding: 5, overflow: "linebreak" },
+    columnStyles: {
+      0: { cellWidth: 145, fontStyle: "bold" },
+      1: { cellWidth: 120 },
+    },
+    headStyles: { fillColor: [15, 23, 42] },
+    alternateRowStyles: { fillColor: [248, 250, 252] },
+  });
+  y = getNextY(y);
+
+  // 6. Important Assumptions & Methodology
+  if (y + 96 > pageHeight - 40) {
+    doc.addPage();
+    y = margin + 8;
+  }
+
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(10.5);
+  doc.setTextColor(15, 23, 42);
+  doc.text("6. Important Assumptions & Methodology", margin, y);
+  y += 13;
+
+  const assumptions = [
+    "- Pricing uses the fictional official ABES rate card (INR), not live AWS, Azure, or GCP billing.",
+    "- Monthly billing period is 30 days (720 hours). Target utilisation is 70%; minimum instances = 1; scale-up delay = 1 hour.",
+    "- SaaS includes storage (INR 2/GB/mo) and egress (INR 5/GB) strictly as an academic parity assumption.",
+    "- On-Premise uses 36-month hardware amortisation (INR 2,40,000 / 36) plus INR 3,000/month upkeep.",
+    "- Shared scenario URLs are publicly readable via UUID without authentication in this academic build.",
+    "- Roll-number personal variant (suffix 64) remains neutral until the official college mapping is provided.",
+  ];
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(8);
+  doc.setTextColor(71, 85, 105);
+  assumptions.forEach((line) => {
+    const wrapped = doc.splitTextToSize(line, contentWidth) as string[];
+    doc.text(wrapped, margin, y);
+    y += wrapped.length * 10 + 3;
   });
 
-  // Footer note on final page
+  // Consistent footer + page numbers on every page
   const pageCount = doc.getNumberOfPages();
   for (let i = 1; i <= pageCount; i += 1) {
     doc.setPage(i);
-    doc.setFontSize(8);
+    doc.setDrawColor(226, 232, 240);
+    doc.line(margin, pageHeight - 28, pageWidth - margin, pageHeight - 28);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(7.5);
     doc.setTextColor(100, 116, 139);
     doc.text(
-      `CloudWise · Fictional ABES academic pricing (INR) · Page ${i} of ${pageCount}`,
+      "CloudWise  |  ABES Engineering College  |  Academic Rate Card (INR)",
       margin,
-      doc.internal.pageSize.getHeight() - 16
+      pageHeight - 15
+    );
+    doc.text(
+      `Page ${i} of ${pageCount}`,
+      pageWidth - margin,
+      pageHeight - 15,
+      { align: "right" }
     );
   }
 

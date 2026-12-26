@@ -247,8 +247,9 @@ export function CostComparisonView({
         </div>
 
         <div
+          role="img"
+          aria-label="Stacked bar chart comparing monthly compute, storage, and data transfer costs across all five options"
           className="mt-4 h-72 w-full rounded-lg border border-border bg-surface-subtle/40 p-3 sm:h-80"
-          aria-label="Stacked bar chart comparing monthly costs across all five options"
         >
           <ResponsiveContainer width="100%" height="100%">
             <BarChart

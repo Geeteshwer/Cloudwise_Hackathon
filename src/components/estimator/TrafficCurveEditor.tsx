@@ -154,8 +154,9 @@ export function TrafficCurveEditor({
 
       {/* Live Recharts visualization */}
       <div
+        role="img"
+        aria-label="24-hour traffic curve chart showing requests per second from 00:00 to 23:00"
         className="mt-4 h-64 w-full rounded-lg border border-border bg-surface-subtle/40 p-3 sm:h-72"
-        aria-label="24-hour traffic curve chart"
       >
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart

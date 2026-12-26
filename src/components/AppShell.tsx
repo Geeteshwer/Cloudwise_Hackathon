@@ -122,7 +122,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     ) ?? null;
 
   return (
-    <div className="flex min-h-screen bg-background">
+    <div className="flex min-h-screen overflow-x-hidden bg-background">
+      {/* Keyboard accessibility skip link */}
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
+
       {/* Desktop sidebar */}
       <aside className="hidden w-64 shrink-0 border-r border-border bg-surface lg:sticky lg:top-0 lg:block lg:h-screen">
         <SidebarContent pathname={pathname} />
@@ -185,14 +190,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
           <div className="flex items-center gap-2.5">
             <span className="hidden rounded-full border border-border bg-surface-subtle px-2.5 py-1 text-xs font-medium text-muted sm:inline-flex">
-              Phase 1 of 10
+              ABES · PS-{APP_INFO.problemNumber}
             </span>
             <ThemeToggle />
           </div>
         </header>
 
         {/* Page body */}
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 outline-none sm:px-6 lg:px-8 lg:py-8"
+        >
           {children}
         </main>
       </div>

@@ -28,6 +28,16 @@ function formatAxisInr(val: number): string {
   return `₹${Math.round(val)}`;
 }
 
+function resolveFullTitle(
+  label: unknown,
+  payload?: ReadonlyArray<{ payload?: { fullTitle?: string } }>
+): string {
+  const fromPayload = payload?.[0]?.payload?.fullTitle;
+  return typeof fromPayload === "string" && fromPayload.length > 0
+    ? fromPayload
+    : String(label ?? "");
+}
+
 /**
  * Four interactive Recharts visualizations driven strictly by selected
  * Neon PostgreSQL scenario snapshots.
@@ -112,7 +122,11 @@ export function CompareCharts({ report }: CompareChartsProps) {
           </label>
         </div>
 
-        <div className="mt-4 h-72 w-full rounded-lg border border-border bg-surface-subtle/40 p-3 sm:h-80">
+        <div
+          role="img"
+          aria-label="Grouped bar chart comparing monthly costs in INR across selected scenarios"
+          className="mt-4 h-72 w-full rounded-lg border border-border bg-surface-subtle/40 p-3 sm:h-80"
+        >
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
               data={monthlyCostData}
@@ -137,6 +151,12 @@ export function CompareCharts({ report }: CompareChartsProps) {
                 width={58}
               />
               <Tooltip
+                labelFormatter={(label, payload) =>
+                  resolveFullTitle(
+                    label,
+                    payload as ReadonlyArray<{ payload?: { fullTitle?: string } }>
+                  )
+                }
                 formatter={(val, name) => [formatInr(Number(val), 2), String(name)]}
                 contentStyle={{
                   backgroundColor: "var(--cw-surface)",
@@ -174,7 +194,11 @@ export function CompareCharts({ report }: CompareChartsProps) {
           Monthly compute expenditure across 720 hours from Phase 5 snapshots.
         </p>
 
-        <div className="mt-4 h-64 w-full rounded-lg border border-border bg-surface-subtle/40 p-3">
+        <div
+          role="img"
+          aria-label="Bar chart comparing fixed peak versus elastic monthly compute costs in INR"
+          className="mt-4 h-64 w-full rounded-lg border border-border bg-surface-subtle/40 p-3"
+        >
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
               data={scalingCostData}
@@ -184,6 +208,12 @@ export function CompareCharts({ report }: CompareChartsProps) {
               <XAxis dataKey="name" tick={{ fill: "var(--cw-text-muted)", fontSize: 11 }} tickLine={false} axisLine={{ stroke: "var(--cw-border)" }} />
               <YAxis tickFormatter={formatAxisInr} tick={{ fill: "var(--cw-text-muted)", fontSize: 11 }} tickLine={false} axisLine={false} width={54} />
               <Tooltip
+                labelFormatter={(label, payload) =>
+                  resolveFullTitle(
+                    label,
+                    payload as ReadonlyArray<{ payload?: { fullTitle?: string } }>
+                  )
+                }
                 formatter={(val, name) => [formatInr(Number(val), 2), String(name)]}
                 contentStyle={{
                   backgroundColor: "var(--cw-surface)",
@@ -214,7 +244,11 @@ export function CompareCharts({ report }: CompareChartsProps) {
           capacity under the 1-hour scale-up delay.
         </p>
 
-        <div className="mt-4 h-64 w-full rounded-lg border border-border bg-surface-subtle/40 p-3">
+        <div
+          role="img"
+          aria-label="Bar chart comparing SLA breach hours per 24-hour cycle across scenarios"
+          className="mt-4 h-64 w-full rounded-lg border border-border bg-surface-subtle/40 p-3"
+        >
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
               data={slaData}
@@ -224,6 +258,12 @@ export function CompareCharts({ report }: CompareChartsProps) {
               <XAxis dataKey="name" tick={{ fill: "var(--cw-text-muted)", fontSize: 11 }} tickLine={false} axisLine={{ stroke: "var(--cw-border)" }} />
               <YAxis allowDecimals={false} tick={{ fill: "var(--cw-text-muted)", fontSize: 11 }} tickLine={false} axisLine={false} width={36} />
               <Tooltip
+                labelFormatter={(label, payload) =>
+                  resolveFullTitle(
+                    label,
+                    payload as ReadonlyArray<{ payload?: { fullTitle?: string } }>
+                  )
+                }
                 formatter={(val) => [`${String(val)} hour(s)`, "SLA Breach Hours"]}
                 contentStyle={{
                   backgroundColor: "var(--cw-surface)",
@@ -256,7 +296,11 @@ export function CompareCharts({ report }: CompareChartsProps) {
           provisioning over 30 days (720 hours).
         </p>
 
-        <div className="mt-4 h-64 w-full rounded-lg border border-border bg-surface-subtle/40 p-3">
+        <div
+          role="img"
+          aria-label="Bar chart comparing monthly elastic scaling compute savings in INR across scenarios"
+          className="mt-4 h-64 w-full rounded-lg border border-border bg-surface-subtle/40 p-3"
+        >
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
               data={savingsData}
@@ -266,6 +310,12 @@ export function CompareCharts({ report }: CompareChartsProps) {
               <XAxis dataKey="name" tick={{ fill: "var(--cw-text-muted)", fontSize: 11 }} tickLine={false} axisLine={{ stroke: "var(--cw-border)" }} />
               <YAxis tickFormatter={formatAxisInr} tick={{ fill: "var(--cw-text-muted)", fontSize: 11 }} tickLine={false} axisLine={false} width={58} />
               <Tooltip
+                labelFormatter={(label, payload) =>
+                  resolveFullTitle(
+                    label,
+                    payload as ReadonlyArray<{ payload?: { fullTitle?: string } }>
+                  )
+                }
                 formatter={(val) => [
                   formatInr(Number(val), 2),
                   "Monthly Compute Savings",

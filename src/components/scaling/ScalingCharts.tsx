@@ -95,8 +95,9 @@ export function ScalingCharts({ simulation }: ScalingChartsProps) {
         </div>
 
         <div
-          className="mt-4 h-72 w-full rounded-lg border border-border bg-surface-subtle/40 p-3 sm:h-80"
+          role="img"
           aria-label="24-hour traffic versus available capacity chart"
+          className="mt-4 h-72 w-full rounded-lg border border-border bg-surface-subtle/40 p-3 sm:h-80"
         >
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart
@@ -196,8 +197,9 @@ export function ScalingCharts({ simulation }: ScalingChartsProps) {
           </p>
 
           <div
+            role="img"
+            aria-label="Instance scaling chart comparing required, elastic running, and fixed peak instances across 24 hours"
             className="mt-4 h-72 w-full rounded-lg border border-border bg-surface-subtle/40 p-3"
-            aria-label="Instance scaling chart across 24 hours"
           >
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart
@@ -284,8 +286,9 @@ export function ScalingCharts({ simulation }: ScalingChartsProps) {
           </p>
 
           <div
+            role="img"
+            aria-label="Bar chart comparing fixed peak versus elastic monthly compute and total infrastructure cost"
             className="mt-4 h-72 w-full rounded-lg border border-border bg-surface-subtle/40 p-3"
-            aria-label="Fixed versus elastic monthly cost comparison chart"
           >
             <ResponsiveContainer width="100%" height="100%">
               <BarChart

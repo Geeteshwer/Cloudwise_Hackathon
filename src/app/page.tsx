@@ -1,15 +1,21 @@
 import Link from "next/link";
 import {
+  Activity,
   ArrowRight,
-  CheckCircle2,
+  Bookmark,
+  BookOpen,
   Clock,
   Cpu,
   Gauge,
+  GitCompare,
+  IndianRupee,
   Layers,
   ShieldAlert,
+  SlidersHorizontal,
 } from "lucide-react";
+import { DashboardOverviewClient } from "@/components/dashboard/DashboardOverviewClient";
 import { HealthStatusCard } from "@/components/HealthStatusCard";
-import { APP_INFO, BUILD_PHASES } from "@/config/app";
+import { APP_INFO } from "@/config/app";
 import {
   formatInr,
   getEffectiveCapacityRps,
@@ -71,6 +77,68 @@ const RATE_CARD_ROWS = [
   },
 ];
 
+const QUICK_WORKFLOWS = [
+  {
+    href: "/estimator",
+    title: "Workload Estimator",
+    description:
+      "Enter users, storage, egress, and a 24-hour traffic curve — or start from 5 realistic templates.",
+    action: "Configure Workload",
+    icon: SlidersHorizontal,
+  },
+  {
+    href: "/costs",
+    title: "Cost Comparison",
+    description:
+      "Compare On-Demand IaaS, Reserved IaaS (-40%), PaaS, SaaS, and On-Premise totals with full breakdowns.",
+    action: "Compare Costs",
+    icon: IndianRupee,
+  },
+  {
+    href: "/scaling",
+    title: "Elastic Scaling Simulator",
+    description:
+      "Measure fixed peak vs elastic compute savings, wasted capacity, and SLA breaches with 1-hour scale-up lag.",
+    action: "Run Simulation",
+    icon: Activity,
+  },
+  {
+    href: "/compare",
+    title: "Scenario Comparison",
+    description:
+      "Load 2 to 4 saved scenarios from Neon PostgreSQL, inspect trade-offs, and export a PDF report.",
+    action: "Compare Saved",
+    icon: GitCompare,
+  },
+] as const;
+
+const CAPABILITY_PILLARS = [
+  {
+    title: "Deterministic Architecture Advice",
+    description:
+      "Rule-based selection of IaaS, PaaS, or SaaS and Public, Private, Hybrid, or Community deployment with full precedence explanations.",
+    href: "/how-we-decide",
+    linkLabel: "Read decision rules",
+    icon: BookOpen,
+  },
+  {
+    title: "Transparent Academic Rate Card",
+    description:
+      "Every calculation reads directly from one central ABES rate-card config (INR) — never real AWS, Azure, or GCP billing APIs.",
+    href: "/costs",
+    linkLabel: "Inspect cost engine",
+    icon: IndianRupee,
+  },
+  {
+    title: "Persistent & Shareable Scenarios",
+    description:
+      "Save complete workload snapshots in Neon PostgreSQL and open them on any browser via public UUID links (/scenario/[id]).",
+    href: "/scenarios",
+    linkLabel: "Browse saved scenarios",
+    icon: Bookmark,
+  },
+] as const;
+
 export default function DashboardPage() {
   const paramCards = [
     {
@@ -109,30 +177,122 @@ export default function DashboardPage() {
               {APP_INFO.institution} · Problem Statement {APP_INFO.problemNumber}
             </div>
             <h2 className="mt-4 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-              Decide how to run your startup workload on the cloud.
+              Cloud service model, cost & elastic scaling advisor for startups.
             </h2>
             <p className="mt-2.5 text-sm leading-relaxed text-muted sm:text-base">
-              {APP_INFO.name} recommends the right service and deployment model,
-              compares five monthly cost options using the official ABES rate
-              card, and simulates 24-hour elastic scaling with SLA visibility.
+              Built for startup teams, students, and cloud learners to model
+              workloads honestly: get rule-based architecture recommendations,
+              compare five monthly infrastructure options on the official ABES
+              rate card, simulate 24-hour elastic scaling, save scenarios to
+              Neon PostgreSQL, and export comparison PDFs.
             </p>
           </div>
 
           <div className="flex shrink-0 flex-wrap gap-3">
             <Link
               href="/estimator"
-              className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-medium text-white transition-opacity hover:opacity-90"
+              className="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-medium text-white transition-opacity hover:opacity-90"
             >
-              Open Estimator
+              Open Workload Estimator
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
             <Link
-              href="/about"
-              className="inline-flex items-center rounded-lg border border-border bg-surface px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-surface-subtle"
+              href="/compare"
+              className="inline-flex items-center gap-2 rounded-lg border border-border-strong bg-surface px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-surface-subtle"
             >
-              Project Details
+              <GitCompare className="h-4 w-4" aria-hidden="true" />
+              Compare Scenarios
             </Link>
           </div>
+        </div>
+      </section>
+
+      {/* Quick access workflow cards */}
+      <section aria-labelledby="quick-access-heading">
+        <div className="mb-3 flex items-baseline justify-between gap-2">
+          <h2
+            id="quick-access-heading"
+            className="text-sm font-semibold text-foreground"
+          >
+            Core Workflow
+          </h2>
+          <span className="text-xs text-muted">
+            Jump straight to any tool
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {QUICK_WORKFLOWS.map((item) => {
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="group flex flex-col justify-between rounded-xl border border-border bg-surface p-5 transition-colors hover:border-accent/60 hover:bg-surface-subtle/50"
+              >
+                <div>
+                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent-soft text-accent-text">
+                    <Icon className="h-4.5 w-4.5" aria-hidden="true" />
+                  </div>
+                  <h3 className="mt-3.5 text-sm font-semibold text-foreground">
+                    {item.title}
+                  </h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-muted">
+                    {item.description}
+                  </p>
+                </div>
+
+                <span className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-accent-text group-hover:underline">
+                  {item.action}
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Live Neon PostgreSQL saved scenarios snapshot */}
+      <DashboardOverviewClient />
+
+      {/* Product capabilities overview */}
+      <section aria-labelledby="capabilities-heading">
+        <h2
+          id="capabilities-heading"
+          className="mb-3 text-sm font-semibold text-foreground"
+        >
+          How {APP_INFO.name} Helps You Decide
+        </h2>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          {CAPABILITY_PILLARS.map((pillar) => {
+            const Icon = pillar.icon;
+            return (
+              <article
+                key={pillar.title}
+                className="flex flex-col justify-between rounded-xl border border-border bg-surface p-5"
+              >
+                <div>
+                  <div className="flex items-center gap-2 text-foreground">
+                    <Icon
+                      className="h-4 w-4 shrink-0 text-accent-text"
+                      aria-hidden="true"
+                    />
+                    <h3 className="text-sm font-semibold">{pillar.title}</h3>
+                  </div>
+                  <p className="mt-2 text-xs leading-relaxed text-muted">
+                    {pillar.description}
+                  </p>
+                </div>
+                <Link
+                  href={pillar.href}
+                  className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-accent-text hover:underline"
+                >
+                  {pillar.linkLabel}
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+              </article>
+            );
+          })}
         </div>
       </section>
 
@@ -156,11 +316,11 @@ export default function DashboardPage() {
             </p>
             <p className="mt-1 text-xs leading-relaxed text-muted">
               {STUDENT_VARIANT.note} Once you share the official variant table,
-              we will update only{" "}
+              only{" "}
               <code className="rounded bg-surface px-1.5 py-0.5 font-mono text-[11px] text-foreground">
                 src/config/variant.ts
               </code>{" "}
-              without touching UI or calculator code.
+              needs to be updated.
             </p>
           </div>
         </section>
@@ -168,7 +328,7 @@ export default function DashboardPage() {
 
       {/* System parameters */}
       <section aria-labelledby="system-params-heading">
-        <div className="mb-3 flex items-center justify-between">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2
             id="system-params-heading"
             className="text-sm font-semibold text-foreground"
@@ -206,7 +366,7 @@ export default function DashboardPage() {
           })}
         </div>
 
-        <p className="mt-3 rounded-lg border border-border bg-surface-subtle px-4 py-2.5 text-xs text-muted">
+        <p className="mt-3 overflow-x-auto rounded-lg border border-border bg-surface-subtle px-4 py-2.5 text-xs text-muted">
           <strong className="font-medium text-foreground">
             Instance Sizing Formula:
           </strong>{" "}
@@ -290,74 +450,6 @@ export default function DashboardPage() {
             </tbody>
           </table>
         </div>
-      </section>
-
-      {/* 10-phase roadmap */}
-      <section
-        aria-labelledby="roadmap-heading"
-        className="rounded-xl border border-border bg-surface p-5"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2
-              id="roadmap-heading"
-              className="text-sm font-semibold text-foreground"
-            >
-              Build Progress (10-Phase Plan)
-            </h2>
-            <p className="text-xs text-muted">
-              Submission deadline: {APP_INFO.submissionDeadline}
-            </p>
-          </div>
-          <span className="rounded-full bg-success-soft px-2.5 py-1 text-xs font-medium text-success">
-            Phase 1 complete
-          </span>
-        </div>
-
-        <ol className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
-          {BUILD_PHASES.map((item) => (
-            <li
-              key={item.phase}
-              className={`rounded-lg border p-3.5 ${
-                item.status === "done"
-                  ? "border-success/35 bg-success-soft/50"
-                  : item.status === "next"
-                    ? "border-accent/40 bg-accent-soft/50"
-                    : "border-border bg-surface-subtle/50"
-              }`}
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="flex items-center gap-2 text-xs font-semibold text-foreground">
-                  {item.status === "done" ? (
-                    <CheckCircle2
-                      className="h-4 w-4 text-success"
-                      aria-hidden="true"
-                    />
-                  ) : (
-                    <span className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-border-strong bg-surface text-[10px] font-mono">
-                      {item.phase}
-                    </span>
-                  )}
-                  Phase {item.phase}: {item.title}
-                </span>
-                <span
-                  className={`text-[10px] font-semibold uppercase tracking-wider ${
-                    item.status === "done"
-                      ? "text-success"
-                      : item.status === "next"
-                        ? "text-accent-text"
-                        : "text-muted"
-                  }`}
-                >
-                  {item.status}
-                </span>
-              </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-muted">
-                {item.summary}
-              </p>
-            </li>
-          ))}
-        </ol>
       </section>
     </div>
   );
