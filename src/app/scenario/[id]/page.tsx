@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -36,6 +37,10 @@ function formatDate(iso: string): string {
 }
 
 async function ScenarioDetailLoader({ id }: { id: string }) {
+  // Explicitly opt into dynamic request-time rendering under Next.js 16 Cache Components
+  // so Neon HTTP fetches are never aborted during speculative prerender passes.
+  await connection();
+
   if (!isValidUuid(id)) {
     notFound();
   }
@@ -44,10 +49,11 @@ async function ScenarioDetailLoader({ id }: { id: string }) {
   try {
     scenario = await getScenarioDetailById(id.trim());
   } catch (err) {
-    console.error(
-      "Failed to load /scenario/[id]:",
-      err instanceof Error ? err.message : "Database error"
-    );
+    const code =
+      err && typeof err === "object" && "code" in err
+        ? String((err as { code?: unknown }).code ?? "UNKNOWN")
+        : "UNKNOWN";
+    console.error("Failed to load /scenario/[id] (error code):", code);
     return (
       <section className="rounded-xl border border-danger/40 bg-danger-soft p-6 text-sm text-danger">
         <p className="font-semibold">Unable to load scenario</p>
