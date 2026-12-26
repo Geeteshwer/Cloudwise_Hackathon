@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { AppShell } from "@/components/AppShell";
-import { APP_INFO } from "@/config/app";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -15,8 +14,12 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: `${APP_INFO.name} — ${APP_INFO.tagline}`,
-  description: APP_INFO.shortOverview,
+  title: {
+    default: "CloudWise — Cloud Infrastructure Intelligence & Cost Optimization Platform",
+    template: "%s — CloudWise",
+  },
+  description:
+    "Make smarter infrastructure decisions. Optimize every cloud resource with rule-based architecture advice, multi-model cost modeling, and elastic scaling simulation.",
 };
 
 /**

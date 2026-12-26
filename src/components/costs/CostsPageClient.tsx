@@ -102,7 +102,7 @@ export function CostsPageClient() {
   return (
     <div className="space-y-6">
       {/* Control bar */}
-      <section className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-5 lg:flex-row lg:items-center lg:justify-between">
+      <section className="cw-card flex flex-col gap-4 rounded-xl p-5 lg:flex-row lg:items-center lg:justify-between">
         <div className="space-y-1">
           <p className="text-xs font-medium uppercase tracking-wider text-muted">
             Active Workload Source

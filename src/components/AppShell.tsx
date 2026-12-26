@@ -7,7 +7,7 @@ import {
   Activity,
   Bookmark,
   BookOpen,
-  Cloud,
+  Compass,
   GitCompare,
   IndianRupee,
   Info,
@@ -16,19 +16,83 @@ import {
   SlidersHorizontal,
   X,
 } from "lucide-react";
-import { APP_INFO, NAV_ITEMS, type NavItem } from "@/config/app";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
-const ICONS: Record<NavItem["icon"], React.ComponentType<{ className?: string }>> = {
-  "layout-dashboard": LayoutDashboard,
-  "sliders-horizontal": SlidersHorizontal,
-  "indian-rupee": IndianRupee,
-  activity: Activity,
-  bookmark: Bookmark,
-  "git-compare": GitCompare,
-  "book-open": BookOpen,
-  info: Info,
+interface SidebarNavItem {
+  readonly label: string;
+  readonly href: string;
+  readonly icon: React.ComponentType<{ className?: string }>;
+}
+
+interface SidebarNavGroup {
+  readonly heading: string;
+  readonly items: readonly SidebarNavItem[];
+}
+
+const NAV_GROUPS: readonly SidebarNavGroup[] = [
+  {
+    heading: "Overview",
+    items: [
+      { label: "Dashboard", href: "/", icon: LayoutDashboard },
+    ],
+  },
+  {
+    heading: "Infrastructure Intelligence",
+    items: [
+      { label: "Workload Estimator", href: "/estimator", icon: SlidersHorizontal },
+      { label: "Cloud Recommendations", href: "/how-we-decide", icon: Compass },
+      { label: "Cost Analysis", href: "/costs", icon: IndianRupee },
+      { label: "Scaling Simulator", href: "/scaling", icon: Activity },
+    ],
+  },
+  {
+    heading: "Workspace",
+    items: [
+      { label: "Saved Scenarios", href: "/scenarios", icon: Bookmark },
+      { label: "Compare Scenarios", href: "/compare", icon: GitCompare },
+    ],
+  },
+  {
+    heading: "Resources",
+    items: [
+      { label: "About CloudWise", href: "/about", icon: Info },
+      { label: "How Decisions Work", href: "/how-we-decide", icon: BookOpen },
+    ],
+  },
+];
+
+const PAGE_TITLES: Record<string, string> = {
+  "/": "Dashboard",
+  "/estimator": "Workload Estimator",
+  "/costs": "Cost Analysis",
+  "/scaling": "Scaling Simulator",
+  "/scenarios": "Saved Scenarios",
+  "/compare": "Compare Scenarios",
+  "/how-we-decide": "How Decisions Work",
+  "/about": "About CloudWise",
 };
+
+function BrandLogoMark() {
+  return (
+    <div
+      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-accent to-cyan text-white shadow-sm"
+      aria-hidden="true"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        className="h-5 w-5"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
+        <path d="M9 13h2l1.5-3 1.5 5 1.5-2H17" />
+      </svg>
+    </div>
+  );
+}
 
 function SidebarContent({
   pathname,
@@ -38,73 +102,80 @@ function SidebarContent({
   onNavigate?: () => void;
 }) {
   return (
-    <div className="flex h-full flex-col">
+    <div className="flex h-full flex-col bg-sidebar">
       {/* Brand header */}
-      <div className="flex h-16 items-center gap-2.5 border-b border-border px-5">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-white">
-          <Cloud className="h-4.5 w-4.5" aria-hidden="true" />
-        </div>
+      <Link
+        href="/"
+        onClick={onNavigate}
+        className="flex h-16 items-center gap-3 border-b border-border px-5 transition-colors hover:bg-surface-subtle/50"
+      >
+        <BrandLogoMark />
         <div className="min-w-0">
-          <p className="truncate text-sm font-semibold tracking-tight text-foreground">
-            {APP_INFO.name}
+          <p className="truncate text-sm font-bold tracking-tight text-foreground">
+            CloudWise
           </p>
-          <p className="truncate text-xs text-muted">
-            PS-{APP_INFO.problemNumber} · Roll {APP_INFO.rollNumberSuffix}
+          <p className="truncate text-[11px] font-medium text-muted">
+            Infrastructure Intelligence
           </p>
         </div>
-      </div>
+      </Link>
 
-      {/* Navigation list */}
-      <nav aria-label="Primary" className="flex-1 overflow-y-auto px-3 py-4">
-        <p className="mb-2 px-2.5 text-[11px] font-medium uppercase tracking-wider text-muted">
-          Workspace
-        </p>
-        <ul className="space-y-1">
-          {NAV_ITEMS.map((item) => {
-            const Icon = ICONS[item.icon];
-            const isActive =
-              item.href === "/"
-                ? pathname === "/"
-                : pathname.startsWith(item.href);
+      {/* Grouped Navigation */}
+      <nav aria-label="Primary" className="flex-1 space-y-5 overflow-y-auto px-3 py-5">
+        {NAV_GROUPS.map((group) => (
+          <div key={group.heading}>
+            <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted">
+              {group.heading}
+            </p>
+            <ul className="space-y-0.5">
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                // Distinct active check: /how-we-decide appears under two friendly labels
+                const isExactMatch =
+                  item.href === "/"
+                    ? pathname === "/"
+                    : pathname === item.href ||
+                      (item.href !== "/how-we-decide" &&
+                        pathname.startsWith(`${item.href}/`));
+                const isActive =
+                  isExactMatch && item.label !== "Cloud Recommendations";
 
-            return (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  onClick={onNavigate}
-                  aria-current={isActive ? "page" : undefined}
-                  className="cw-nav-link flex items-center justify-between gap-2 rounded-lg border-s-[3px] border-transparent px-2.5 py-2 text-sm text-muted transition-colors hover:bg-surface-subtle hover:text-foreground"
-                >
-                  <span className="flex items-center gap-2.5 truncate">
-                    <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span className="truncate">{item.label}</span>
-                  </span>
-                  {item.status === "upcoming" && (
-                    <span className="shrink-0 rounded-md border border-border bg-surface-subtle px-1.5 py-0.5 text-[10px] font-medium text-muted">
-                      P{item.phase}
-                    </span>
-                  )}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+                return (
+                  <li key={`${group.heading}-${item.label}`}>
+                    <Link
+                      href={item.href}
+                      onClick={onNavigate}
+                      aria-current={isActive ? "page" : undefined}
+                      className="cw-nav-link flex items-center gap-2.5 rounded-lg border-s-[3px] border-transparent px-3 py-2 text-[13px] font-medium text-muted transition-colors hover:bg-surface-subtle hover:text-foreground"
+                    >
+                      <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span className="truncate">{item.label}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
       </nav>
 
-      {/* Footer status note */}
+      {/* Subtle platform footer */}
       <div className="border-t border-border p-4">
-        <div className="rounded-lg border border-border bg-surface-subtle p-3">
+        <div className="rounded-xl border border-border bg-surface-subtle/60 p-3">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-medium text-foreground">
-              ABES Rate Card
+            <span className="text-[11px] font-semibold text-foreground">
+              Rate Card Engine
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-success-soft px-2 py-0.5 text-[10px] font-medium text-success">
-              <span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true" />
-              Zero-cost
+            <span className="inline-flex items-center gap-1 rounded-full bg-success-soft px-2 py-0.5 text-[10px] font-semibold text-success">
+              <span
+                className="h-1.5 w-1.5 rounded-full bg-success"
+                aria-hidden="true"
+              />
+              Live
             </span>
           </div>
-          <p className="mt-1 text-[11px] leading-relaxed text-muted">
-            Deadline: {APP_INFO.submissionDeadline}
+          <p className="mt-1 text-[11px] leading-snug text-muted">
+            Deterministic cloud cost & scaling advisor.
           </p>
         </div>
       </div>
@@ -116,10 +187,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const activeItem =
-    NAV_ITEMS.find((item) =>
-      item.href === "/" ? pathname === "/" : pathname.startsWith(item.href)
-    ) ?? null;
+  const pageTitle = pathname.startsWith("/scenario/")
+    ? "Scenario Report"
+    : PAGE_TITLES[pathname] ?? "CloudWise";
 
   return (
     <div className="flex min-h-screen overflow-x-hidden bg-background">
@@ -129,7 +199,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </a>
 
       {/* Desktop sidebar */}
-      <aside className="hidden w-64 shrink-0 border-r border-border bg-surface lg:sticky lg:top-0 lg:block lg:h-screen">
+      <aside className="hidden w-64 shrink-0 border-r border-border bg-sidebar lg:sticky lg:top-0 lg:block lg:h-screen">
         <SidebarContent pathname={pathname} />
       </aside>
 
@@ -143,11 +213,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         >
           <button
             type="button"
-            className="fixed inset-0 bg-black/40"
+            className="fixed inset-0 bg-black/55 backdrop-blur-[1px]"
             aria-label="Close navigation menu"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="relative z-50 flex w-72 max-w-[85vw] flex-col border-r border-border bg-surface shadow-xl">
+          <aside className="relative z-50 flex w-72 max-w-[85vw] flex-col border-r border-border bg-sidebar shadow-2xl">
             <button
               type="button"
               onClick={() => setMobileOpen(false)}
@@ -167,31 +237,34 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Main column */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Sticky top bar */}
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-border bg-surface/90 px-4 backdrop-blur-sm sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-border bg-surface/85 px-4 backdrop-blur-md sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation menu"
               aria-expanded={mobileOpen}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface text-foreground hover:bg-surface-subtle lg:hidden cursor-pointer"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border-strong bg-surface text-foreground hover:bg-surface-subtle lg:hidden cursor-pointer"
             >
               <Menu className="h-4 w-4" aria-hidden="true" />
             </button>
             <div className="min-w-0">
               <h1 className="truncate text-sm font-semibold text-foreground sm:text-base">
-                {activeItem ? activeItem.label : APP_INFO.name}
+                {pageTitle}
               </h1>
-              <p className="hidden truncate text-xs text-muted sm:block">
-                {APP_INFO.institution} · {APP_INFO.tagline}
+              <p className="hidden truncate text-[11px] text-muted sm:block">
+                Make smarter infrastructure decisions. Optimize every cloud resource.
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2.5">
-            <span className="hidden rounded-full border border-border bg-surface-subtle px-2.5 py-1 text-xs font-medium text-muted sm:inline-flex">
-              ABES · PS-{APP_INFO.problemNumber}
-            </span>
+            <Link
+              href="/estimator"
+              className="hidden items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-accent-hover sm:inline-flex"
+            >
+              Analyze Workload
+            </Link>
             <ThemeToggle />
           </div>
         </header>

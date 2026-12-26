@@ -165,7 +165,7 @@ export function ScalingPageClient() {
   // Empty state when no workload has been created/validated yet
   if (!workload) {
     return (
-      <section className="rounded-2xl border border-border bg-surface p-6 sm:p-8">
+      <section className="cw-card rounded-2xl p-6 sm:p-8">
         <div className="mx-auto max-w-2xl text-center">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-accent-soft text-accent-text">
             <Activity className="h-6 w-6" aria-hidden="true" />
@@ -217,7 +217,7 @@ export function ScalingPageClient() {
   return (
     <div className="space-y-6">
       {/* Control bar */}
-      <section className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-5 lg:flex-row lg:items-center lg:justify-between">
+      <section className="cw-card flex flex-col gap-4 rounded-xl p-5 lg:flex-row lg:items-center lg:justify-between">
         <div className="space-y-1">
           <p className="text-xs font-medium uppercase tracking-wider text-muted">
             Simulated Workload
@@ -386,7 +386,7 @@ export function ScalingPageClient() {
           {/* Key Metric Cards */}
           <section aria-label="Key scaling metrics">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              <div className="rounded-xl border border-border bg-surface p-5">
+              <div className="cw-card rounded-xl p-5">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-medium text-muted">
                     Monthly Compute Savings
@@ -413,13 +413,13 @@ export function ScalingPageClient() {
                 </p>
               </div>
 
-              <div className="rounded-xl border border-border bg-surface p-5">
+              <div className="cw-card rounded-xl p-5">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-medium text-muted">
                     Avg Utilisation (Elastic vs Fixed)
                   </span>
                   <Gauge
-                    className="h-4 w-4 text-accent-text"
+                    className="h-4 w-4 text-cyan"
                     aria-hidden="true"
                   />
                 </div>
@@ -441,13 +441,13 @@ export function ScalingPageClient() {
                 </p>
               </div>
 
-              <div className="rounded-xl border border-border bg-surface p-5">
+              <div className="cw-card rounded-xl p-5">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-medium text-muted">
                     Instance-Hours / Month
                   </span>
                   <Activity
-                    className="h-4 w-4 text-accent-text"
+                    className="h-4 w-4 text-highlight"
                     aria-hidden="true"
                   />
                 </div>
@@ -469,7 +469,7 @@ export function ScalingPageClient() {
                 </p>
               </div>
 
-              <div className="rounded-xl border border-border bg-surface p-5">
+              <div className="cw-card rounded-xl p-5">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-medium text-muted">
                     SLA Breaches (Elastic)
@@ -503,7 +503,7 @@ export function ScalingPageClient() {
           {/* Compute-Only vs Complete Infrastructure Comparison Table */}
           <section
             aria-labelledby="strategy-summary-heading"
-            className="overflow-hidden rounded-xl border border-border bg-surface"
+            className="cw-card overflow-hidden rounded-xl"
           >
             <div className="border-b border-border px-5 py-4">
               <h3
@@ -657,7 +657,7 @@ export function ScalingPageClient() {
           {/* Hour-by-hour simulation table */}
           <section
             aria-labelledby="hourly-table-heading"
-            className="overflow-hidden rounded-xl border border-border bg-surface"
+            className="cw-card overflow-hidden rounded-xl"
           >
             <div className="border-b border-border px-5 py-4">
               <h3
@@ -769,7 +769,7 @@ export function ScalingPageClient() {
           </section>
 
           {/* Assumptions */}
-          <section className="rounded-xl border border-border bg-surface p-5">
+          <section className="cw-card rounded-xl p-5">
             <div className="flex items-center gap-2">
               <Info className="h-4 w-4 text-accent-text" aria-hidden="true" />
               <h3 className="text-sm font-semibold text-foreground">

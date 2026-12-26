@@ -22,9 +22,9 @@ import type {
 } from "@/types/recommendation";
 
 export const metadata: Metadata = {
-  title: "How We Decide — CloudWise",
+  title: "How Decisions Work",
   description:
-    "Beginner-friendly documentation of every deterministic rule used by the CloudWise recommendation engine.",
+    "Transparent documentation of every deterministic rule used by the CloudWise recommendation engine.",
 };
 
 const SERVICE_ORDER: readonly ServiceModelId[] = ["IaaS", "PaaS", "SaaS"];
@@ -44,35 +44,35 @@ export default function HowWeDecidePage() {
   return (
     <div className="space-y-8">
       {/* Intro */}
-      <section className="rounded-2xl border border-border bg-surface p-6 sm:p-8">
-        <div className="inline-flex items-center gap-2 rounded-full border border-border bg-accent-soft px-3 py-1 text-xs font-medium text-accent-text">
+      <section className="cw-hero-surface rounded-2xl p-6 sm:p-8">
+        <div className="inline-flex items-center gap-2 rounded-full border border-highlight/35 bg-highlight-soft px-3 py-1 text-xs font-semibold text-highlight">
           <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-          Phase 3 · Transparent Rule Engine
+          Transparent Decision Engine
         </div>
         <h2 className="mt-4 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
           How CloudWise Makes Recommendations
         </h2>
         <p className="mt-2.5 max-w-3xl text-sm leading-relaxed text-muted sm:text-base">
-          CloudWise never guesses or uses a hidden black box. Every
-          recommendation comes from deterministic, priority-ordered rules written
-          in TypeScript. Given the exact same workload inputs, the engine always
-          returns the exact same service model, deployment model, assumptions,
-          and conflict notices.
+          CloudWise never guesses or hides behind a black box. Every
+          recommendation is produced by deterministic, priority-ordered rules
+          written in TypeScript. Given identical workload inputs, the engine
+          always returns the exact same service model, deployment model,
+          assumptions, and conflict notices.
         </p>
 
         <div className="mt-5 flex flex-wrap gap-3">
           <Link
             href="/estimator"
-            className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90"
+            className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-accent-hover"
           >
-            Try the Estimator
+            Analyze a Workload
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
           <Link
             href="/"
-            className="inline-flex items-center rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-surface-subtle"
+            className="inline-flex items-center rounded-lg border border-border-strong bg-surface px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-surface-subtle"
           >
-            View ABES Rate Card
+            View Simulation Rate Card
           </Link>
         </div>
       </section>
@@ -101,7 +101,7 @@ export default function HowWeDecidePage() {
             return (
               <article
                 key={id}
-                className="flex flex-col rounded-xl border border-border bg-surface p-5"
+                className="cw-card flex flex-col rounded-xl p-5"
               >
                 <div className="flex items-baseline justify-between gap-2">
                   <h3 className="text-lg font-semibold text-foreground">
@@ -132,7 +132,7 @@ export default function HowWeDecidePage() {
                   </div>
                   <div>
                     <dt className="font-semibold text-foreground">
-                      ABES rate card option
+                      Rate card option
                     </dt>
                     <dd className="mt-0.5 font-mono text-[11px] text-accent-text">
                       {model.abesRateCardLink}
@@ -165,7 +165,7 @@ export default function HowWeDecidePage() {
       {/* Service model decision rules table */}
       <section
         aria-labelledby="service-rules-heading"
-        className="overflow-hidden rounded-xl border border-border bg-surface"
+        className="cw-card overflow-hidden rounded-xl"
       >
         <div className="border-b border-border px-5 py-4">
           <h2
@@ -256,7 +256,7 @@ export default function HowWeDecidePage() {
             return (
               <article
                 key={id}
-                className="rounded-xl border border-border bg-surface p-5"
+                className="cw-card rounded-xl p-5"
               >
                 <h3 className="text-base font-semibold text-foreground">
                   {model.id}
@@ -296,7 +296,7 @@ export default function HowWeDecidePage() {
       {/* Deployment model decision rules table */}
       <section
         aria-labelledby="deployment-rules-heading"
-        className="overflow-hidden rounded-xl border border-border bg-surface"
+        className="cw-card overflow-hidden rounded-xl"
       >
         <div className="border-b border-border px-5 py-4">
           <h2
@@ -397,7 +397,7 @@ export default function HowWeDecidePage() {
             return (
               <article
                 key={example.id}
-                className="flex flex-col rounded-xl border border-border bg-surface p-5"
+                className="cw-card flex flex-col rounded-xl p-5"
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>

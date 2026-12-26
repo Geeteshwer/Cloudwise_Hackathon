@@ -7,19 +7,12 @@ interface HealthResponse {
   status: string;
   application: string;
   version: string;
-  problemNumber: number;
-  rollNumberSuffix: string;
-  variant: {
-    isMapped: boolean;
-    statusLabel: string;
-  };
   commitHash: string;
   timestamp: string;
 }
 
 /**
- * Live check against GET /api/health.
- * Demonstrates real frontend -> backend API communication in Phase 1.
+ * Displays live backend operational status fetched from GET /api/health.
  */
 export function HealthStatusCard() {
   const [data, setData] = useState<HealthResponse | null>(null);
@@ -46,13 +39,13 @@ export function HealthStatusCard() {
   }, []);
 
   useEffect(() => {
-    checkHealth();
+    void checkHealth();
   }, [checkHealth]);
 
   return (
     <section
       aria-labelledby="api-health-heading"
-      className="rounded-xl border border-border bg-surface p-5"
+      className="cw-card rounded-2xl p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
@@ -77,17 +70,19 @@ export function HealthStatusCard() {
               id="api-health-heading"
               className="text-sm font-semibold text-foreground"
             >
-              Backend API Health
+              Platform API Status
             </h2>
-            <p className="font-mono text-xs text-muted">GET /api/health</p>
+            <p className="font-mono text-[11px] text-muted">
+              Real-time health check · GET /api/health
+            </p>
           </div>
         </div>
 
         <button
           type="button"
-          onClick={checkHealth}
+          onClick={() => void checkHealth()}
           disabled={loading}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-surface-subtle disabled:opacity-50 cursor-pointer"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-border-strong bg-surface-subtle px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-surface disabled:opacity-50 cursor-pointer"
         >
           <RefreshCw
             className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`}
@@ -100,33 +95,33 @@ export function HealthStatusCard() {
       {error ? (
         <div
           role="alert"
-          className="mt-4 rounded-lg border border-danger/30 bg-danger-soft px-3.5 py-2.5 text-xs text-danger"
+          className="mt-4 rounded-xl border border-danger/35 bg-danger-soft px-3.5 py-2.5 text-xs text-danger"
         >
-          API check failed: {error}
+          Health check failed: {error}
         </div>
       ) : data ? (
         <dl className="mt-4 grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
-          <div className="rounded-lg border border-border bg-surface-subtle p-3">
-            <dt className="text-muted">Status</dt>
+          <div className="rounded-xl border border-border bg-surface-subtle/60 p-3">
+            <dt className="text-[11px] text-muted">Service</dt>
+            <dd className="mt-1 font-semibold text-foreground">
+              {data.application}
+            </dd>
+          </div>
+          <div className="rounded-xl border border-border bg-surface-subtle/60 p-3">
+            <dt className="text-[11px] text-muted">Status</dt>
             <dd className="mt-1 font-mono font-semibold uppercase text-success">
               {data.status}
             </dd>
           </div>
-          <div className="rounded-lg border border-border bg-surface-subtle p-3">
-            <dt className="text-muted">Problem</dt>
+          <div className="rounded-xl border border-border bg-surface-subtle/60 p-3">
+            <dt className="text-[11px] text-muted">Version</dt>
             <dd className="mt-1 font-mono font-semibold text-foreground">
-              #{data.problemNumber}
+              v{data.version}
             </dd>
           </div>
-          <div className="rounded-lg border border-border bg-surface-subtle p-3">
-            <dt className="text-muted">Roll Suffix</dt>
-            <dd className="mt-1 font-mono font-semibold text-foreground">
-              {data.rollNumberSuffix}
-            </dd>
-          </div>
-          <div className="rounded-lg border border-border bg-surface-subtle p-3">
-            <dt className="text-muted">Commit</dt>
-            <dd className="mt-1 font-mono font-semibold text-foreground">
+          <div className="rounded-xl border border-border bg-surface-subtle/60 p-3">
+            <dt className="text-[11px] text-muted">Build</dt>
+            <dd className="mt-1 font-mono font-semibold text-cyan">
               {data.commitHash}
             </dd>
           </div>
@@ -136,7 +131,7 @@ export function HealthStatusCard() {
           {[0, 1, 2, 3].map((i) => (
             <div
               key={i}
-              className="h-14 animate-pulse rounded-lg border border-border bg-surface-subtle"
+              className="h-14 animate-pulse rounded-xl border border-border bg-surface-subtle"
             />
           ))}
         </div>

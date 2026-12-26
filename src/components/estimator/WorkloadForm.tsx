@@ -362,7 +362,7 @@ export function WorkloadForm() {
       {/* 2. Core workload inputs */}
       <section
         aria-labelledby="workload-inputs-heading"
-        className="rounded-xl border border-border bg-surface p-5"
+        className="cw-card rounded-xl p-5"
       >
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -423,7 +423,7 @@ export function WorkloadForm() {
               }`}
             />
             <span id="projectName-hint" className="text-xs text-muted">
-              Used to label saved scenarios in Neon DB (Phase 6).
+              Used to label saved scenarios in your workspace.
             </span>
             {showFieldError("projectName") && (
               <p
@@ -471,7 +471,7 @@ export function WorkloadForm() {
               ))}
             </select>
             <span id="workloadType-hint" className="text-xs text-muted">
-              Helps justify service and deployment model rules (Phase 3).
+              Helps contextualize service and deployment recommendations.
             </span>
             {showFieldError("workloadType") && (
               <p
@@ -671,7 +671,7 @@ export function WorkloadForm() {
               }`}
             />
             <span id="storageGb-hint" className="text-xs text-muted">
-              Persistent disk & media storage (₹2/GB/month on ABES rate card).
+              Persistent disk & media storage (₹2/GB/month simulation rate).
             </span>
             {showFieldError("storageGb") && (
               <p
@@ -721,7 +721,7 @@ export function WorkloadForm() {
               }`}
             />
             <span id="dataTransferGb-hint" className="text-xs text-muted">
-              Outbound internet egress traffic (₹5/GB on ABES rate card).
+              Outbound internet egress traffic (₹5/GB simulation rate).
             </span>
             {showFieldError("dataTransferGb") && (
               <p
@@ -991,7 +991,7 @@ export function WorkloadForm() {
       />
 
       {/* Form actions */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface p-4">
+      <div className="cw-card flex flex-wrap items-center justify-between gap-3 rounded-xl p-4">
         <button
           type="button"
           onClick={handleResetEntireForm}
@@ -1041,21 +1041,21 @@ export function WorkloadForm() {
         </div>
       )}
 
-      {/* Phase 3 Recommendation results */}
+      {/* Architecture Recommendation results */}
       {recommendation && (
         <RecommendationPanel recommendation={recommendation} />
       )}
 
-      {/* Phase 4 Monthly Cost Comparison results from POST /api/estimate */}
+      {/* Monthly Cost Comparison results from POST /api/estimate */}
       {estimateResult && (
         <section
           aria-labelledby="estimator-costs-heading"
-          className="space-y-4 rounded-2xl border border-border bg-surface p-5 sm:p-6"
+          className="cw-card space-y-4 rounded-2xl p-5 sm:p-6"
         >
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
             <div>
-              <span className="inline-flex items-center rounded-full bg-accent-soft px-2.5 py-0.5 text-[11px] font-medium text-accent-text">
-                Phase 4 · Returned by POST /api/estimate
+              <span className="inline-flex items-center rounded-full border border-success/35 bg-success-soft px-2.5 py-0.5 text-[11px] font-semibold text-success">
+                Live Cost Analysis
               </span>
               <h3
                 id="estimator-costs-heading"
@@ -1100,13 +1100,9 @@ export function WorkloadForm() {
                   Workload validated and ready
                 </h3>
                 <p className="mt-0.5 text-xs text-muted">
-                  This clean JSON payload matches the{" "}
+                  This validated JSON payload matches the{" "}
                   <code className="font-mono text-foreground">WorkloadInput</code>{" "}
-                  interface and will be sent directly to{" "}
-                  <code className="font-mono text-foreground">
-                    POST /api/estimate
-                  </code>{" "}
-                  once Phases 3–4 are built.
+                  schema used by the estimation and scaling APIs.
                 </p>
               </div>
             </div>

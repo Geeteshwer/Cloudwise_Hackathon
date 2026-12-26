@@ -160,8 +160,8 @@ export function SaveScenarioButton({
                 </h2>
                 <p className="mt-1 text-xs text-muted">
                   {saved
-                    ? "Your snapshot is stored in Neon PostgreSQL and ready to share."
-                    : "Stores inputs plus Phase 3–5 results recalculated server-side."}
+                    ? "Your snapshot is stored in PostgreSQL and ready to share."
+                    : "Stores inputs plus recommendation, cost, and scaling results computed server-side."}
                 </p>
               </div>
               <button
@@ -191,8 +191,8 @@ export function SaveScenarioButton({
                 </div>
 
                 <p className="text-[11px] leading-relaxed text-muted">
-                  Note: Because this academic prototype has no authentication,
-                  anyone with this link can view the saved scenario.
+                  Note: Shareable scenario links are publicly readable by UUID
+                  without authentication. Do not include confidential data.
                 </p>
 
                 <div className="flex flex-wrap justify-end gap-2">
@@ -262,8 +262,8 @@ export function SaveScenarioButton({
                 </div>
 
                 <p className="rounded-lg border border-border bg-surface-subtle p-2.5 text-[11px] leading-snug text-muted">
-                  Saved scenarios are publicly viewable via their shareable UUID
-                  link (no login required in this hackathon project).
+                  Saved scenarios are publicly accessible via their shareable
+                  UUID link without login.
                 </p>
 
                 {error && (

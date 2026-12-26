@@ -288,7 +288,7 @@ export function ComparePageClient() {
       {/* Selector control panel */}
       <section
         aria-labelledby="compare-selector-heading"
-        className="rounded-xl border border-border bg-surface p-5"
+        className="cw-card rounded-xl p-5"
       >
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -459,10 +459,10 @@ export function ComparePageClient() {
           {/* Decision Verdict */}
           <section
             aria-labelledby="decision-verdict-heading"
-            className={`rounded-2xl border p-5 sm:p-6 ${
+            className={`cw-card rounded-2xl p-5 sm:p-6 ${
               report.verdict.isSplitDecision
-                ? "border-accent/40 bg-accent-soft/40"
-                : "border-success/40 bg-success-soft/45"
+                ? "border-accent/45 bg-accent-soft/35"
+                : "border-success/45 bg-success-soft/40"
             }`}
           >
             <div className="flex items-start gap-3">
@@ -493,24 +493,28 @@ export function ComparePageClient() {
             <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
               <LeaderCard
                 icon={Award}
+                iconClass="bg-accent-soft text-accent-text"
                 label={report.leaders.cheapestInfrastructure.label}
                 winners={report.leaders.cheapestInfrastructure.winnerTitles}
                 detail={report.leaders.cheapestInfrastructure.detail}
               />
               <LeaderCard
                 icon={Gauge}
+                iconClass="bg-cyan-soft text-cyan"
                 label={report.leaders.bestCostEfficiency.label}
                 winners={report.leaders.bestCostEfficiency.winnerTitles}
                 detail={report.leaders.bestCostEfficiency.detail}
               />
               <LeaderCard
                 icon={ShieldCheck}
+                iconClass="bg-success-soft text-success"
                 label={report.leaders.lowestSlaBreaches.label}
                 winners={report.leaders.lowestSlaBreaches.winnerTitles}
                 detail={report.leaders.lowestSlaBreaches.detail}
               />
               <LeaderCard
                 icon={TrendingDown}
+                iconClass="bg-highlight-soft text-highlight"
                 label={report.leaders.highestScalingSavings.label}
                 winners={report.leaders.highestScalingSavings.winnerTitles}
                 detail={report.leaders.highestScalingSavings.detail}
@@ -531,20 +535,24 @@ export function ComparePageClient() {
 
 function LeaderCard({
   icon: Icon,
+  iconClass,
   label,
   winners,
   detail,
 }: {
   icon: React.ComponentType<{ className?: string }>;
+  iconClass: string;
   label: string;
   winners: readonly string[];
   detail: string;
 }) {
   return (
-    <div className="rounded-xl border border-border bg-surface p-4">
+    <div className="cw-card rounded-xl p-4">
       <div className="flex items-center justify-between gap-2">
         <span className="text-[11px] font-medium text-muted">{label}</span>
-        <Icon className="h-4 w-4 shrink-0 text-accent-text" aria-hidden="true" />
+        <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md ${iconClass}`}>
+          <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+        </span>
       </div>
       <p className="mt-2 truncate text-sm font-semibold text-foreground">
         {winners.length > 0 ? winners.join(" & ") : "N/A"}

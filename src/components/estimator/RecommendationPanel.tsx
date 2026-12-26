@@ -15,6 +15,7 @@ import type {
   RecommendationConflict,
   RecommendationSuccess,
 } from "@/types/recommendation";
+import { formatDisplayNote } from "@/lib/ui/display-copy";
 
 interface RecommendationPanelProps {
   recommendation: RecommendationSuccess;
@@ -79,13 +80,13 @@ export function RecommendationPanel({
     <section
       aria-labelledby="recommendation-results-heading"
       aria-live="polite"
-      className="space-y-5 rounded-2xl border border-accent/35 bg-surface p-5 sm:p-6"
+      className="cw-card space-y-5 rounded-2xl border-accent/40 p-5 sm:p-6"
     >
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
         <div>
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-2.5 py-0.5 text-[11px] font-medium text-accent-text">
-            Phase 3 · Rule-Based Recommendation
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-highlight/35 bg-highlight-soft px-2.5 py-0.5 text-[11px] font-semibold text-highlight">
+            Rule-Based Recommendation
           </div>
           <h3
             id="recommendation-results-heading"
@@ -105,7 +106,7 @@ export function RecommendationPanel({
           href="/how-we-decide"
           className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-subtle px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-surface"
         >
-          How We Decide
+          How Decisions Work
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
         </Link>
       </div>
@@ -165,7 +166,7 @@ export function RecommendationPanel({
                     className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent"
                     aria-hidden="true"
                   />
-                  <span>{assumption}</span>
+                  <span>{formatDisplayNote(assumption)}</span>
                 </li>
               ))}
             </ul>
@@ -183,7 +184,7 @@ export function RecommendationPanel({
                   <span aria-hidden="true" className="text-success">
                     +
                   </span>
-                  <span>{adv}</span>
+                  <span>{formatDisplayNote(adv)}</span>
                 </li>
               ))}
             </ul>
@@ -201,7 +202,7 @@ export function RecommendationPanel({
                   <span aria-hidden="true" className="text-warning">
                     −
                   </span>
-                  <span>{tradeoff}</span>
+                  <span>{formatDisplayNote(tradeoff)}</span>
                 </li>
               ))}
             </ul>
@@ -236,7 +237,7 @@ export function RecommendationPanel({
         <article className="flex flex-col rounded-xl border border-border bg-surface-subtle/40 p-5">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent text-white">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-highlight text-white">
                 <Cloud className="h-4.5 w-4.5" aria-hidden="true" />
               </div>
               <div>

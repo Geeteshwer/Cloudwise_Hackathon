@@ -96,7 +96,7 @@ export function CompareCharts({ report }: CompareChartsProps) {
       {/* 1. Monthly Cost Comparison */}
       <section
         aria-labelledby="cmp-cost-chart"
-        className="rounded-xl border border-border bg-surface p-5 lg:col-span-2"
+        className="cw-card rounded-xl p-5 lg:col-span-2"
       >
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -107,7 +107,7 @@ export function CompareCharts({ report }: CompareChartsProps) {
               1. Monthly Cost Comparison Across Scenarios (INR/month)
             </h3>
             <p className="mt-0.5 text-xs text-muted">
-              Uses exact saved Phase 4 totals. SaaS is hidden by default when
+              Uses exact saved monthly totals. SaaS is hidden by default when
               high user counts dwarf infrastructure bars — toggle to include it.
             </p>
           </div>
@@ -167,13 +167,13 @@ export function CompareCharts({ report }: CompareChartsProps) {
                 }}
               />
               <Legend wrapperStyle={{ fontSize: "12px" }} />
-              <Bar dataKey="On-Demand IaaS" fill="var(--cw-accent)" radius={[4, 4, 0, 0]} isAnimationActive={false} />
-              <Bar dataKey="Reserved IaaS" fill="var(--cw-success)" radius={[4, 4, 0, 0]} isAnimationActive={false} />
-              <Bar dataKey="PaaS" fill="#6366f1" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+              <Bar dataKey="On-Demand IaaS" fill="var(--cw-chart-blue)" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+              <Bar dataKey="Reserved IaaS" fill="var(--cw-chart-emerald)" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+              <Bar dataKey="PaaS" fill="var(--cw-chart-violet)" radius={[4, 4, 0, 0]} isAnimationActive={false} />
               {includeSaas && (
-                <Bar dataKey="SaaS" fill="var(--cw-danger)" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+                <Bar dataKey="SaaS" fill="var(--cw-chart-cyan)" radius={[4, 4, 0, 0]} isAnimationActive={false} />
               )}
-              <Bar dataKey="On-Premise" fill="var(--cw-warning)" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+              <Bar dataKey="On-Premise" fill="var(--cw-chart-amber)" radius={[4, 4, 0, 0]} isAnimationActive={false} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -182,7 +182,7 @@ export function CompareCharts({ report }: CompareChartsProps) {
       {/* 2. Fixed vs Elastic Compute Cost */}
       <section
         aria-labelledby="cmp-scaling-cost-chart"
-        className="rounded-xl border border-border bg-surface p-5"
+        className="cw-card rounded-xl p-5"
       >
         <h3
           id="cmp-scaling-cost-chart"
@@ -191,7 +191,8 @@ export function CompareCharts({ report }: CompareChartsProps) {
           2. Fixed vs Elastic Provisioning Cost (Compute Only)
         </h3>
         <p className="mt-0.5 text-xs text-muted">
-          Monthly compute expenditure across 720 hours from Phase 5 snapshots.
+          Monthly compute expenditure across 720 hours from saved simulation
+          snapshots.
         </p>
 
         <div
@@ -224,8 +225,8 @@ export function CompareCharts({ report }: CompareChartsProps) {
                 }}
               />
               <Legend wrapperStyle={{ fontSize: "12px" }} />
-              <Bar dataKey="Fixed Compute" fill="var(--cw-warning)" radius={[4, 4, 0, 0]} isAnimationActive={false} />
-              <Bar dataKey="Elastic Compute" fill="var(--cw-success)" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+              <Bar dataKey="Fixed Compute" fill="var(--cw-chart-amber)" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+              <Bar dataKey="Elastic Compute" fill="var(--cw-chart-emerald)" radius={[4, 4, 0, 0]} isAnimationActive={false} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -234,7 +235,7 @@ export function CompareCharts({ report }: CompareChartsProps) {
       {/* 3. SLA Breach Hours Comparison */}
       <section
         aria-labelledby="cmp-sla-chart"
-        className="rounded-xl border border-border bg-surface p-5"
+        className="cw-card rounded-xl p-5"
       >
         <h3 id="cmp-sla-chart" className="text-sm font-semibold text-foreground">
           3. SLA Breach Hours Comparison (per 24h Cycle)
@@ -274,7 +275,7 @@ export function CompareCharts({ report }: CompareChartsProps) {
                 }}
               />
               <Legend wrapperStyle={{ fontSize: "12px" }} />
-              <Bar dataKey="SLA Breach Hours" fill="var(--cw-danger)" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+              <Bar dataKey="SLA Breach Hours" fill="var(--cw-chart-rose)" radius={[4, 4, 0, 0]} isAnimationActive={false} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -283,7 +284,7 @@ export function CompareCharts({ report }: CompareChartsProps) {
       {/* 4. Elastic Scaling Savings Comparison */}
       <section
         aria-labelledby="cmp-savings-chart"
-        className="rounded-xl border border-border bg-surface p-5 lg:col-span-2"
+        className="cw-card rounded-xl p-5 lg:col-span-2"
       >
         <h3
           id="cmp-savings-chart"
@@ -329,7 +330,7 @@ export function CompareCharts({ report }: CompareChartsProps) {
                 }}
               />
               <Legend wrapperStyle={{ fontSize: "12px" }} />
-              <Bar dataKey="Monthly Compute Savings (INR)" fill="var(--cw-accent)" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+              <Bar dataKey="Monthly Compute Savings (INR)" fill="var(--cw-chart-cyan)" radius={[4, 4, 0, 0]} isAnimationActive={false} />
             </BarChart>
           </ResponsiveContainer>
         </div>

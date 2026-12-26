@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
@@ -12,6 +12,7 @@ import {
   Info,
   Loader2,
   RefreshCw,
+  Search,
   SlidersHorizontal,
   Trash2,
 } from "lucide-react";
@@ -33,8 +34,12 @@ function formatDate(iso: string): string {
   }
 }
 
+const SERVICE_FILTERS = ["All", "IaaS", "PaaS", "SaaS"] as const;
+type ServiceFilter = (typeof SERVICE_FILTERS)[number];
+
 /**
- * Interactive dashboard listing all saved scenarios from Neon PostgreSQL.
+ * Interactive workspace dashboard listing all saved scenarios from PostgreSQL,
+ * with client-side search and service-model filtering.
  */
 export function ScenarioListClient() {
   const [items, setItems] = useState<ScenarioListItem[]>([]);
@@ -44,6 +49,8 @@ export function ScenarioListClient() {
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const [serviceFilter, setServiceFilter] = useState<ServiceFilter>("All");
 
   const fetchScenarios = useCallback(async () => {
     setLoading(true);
@@ -78,6 +85,22 @@ export function ScenarioListClient() {
     void fetchScenarios();
   }, [fetchScenarios]);
 
+  const filteredItems = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return items.filter((item) => {
+      if (serviceFilter !== "All" && item.serviceModel !== serviceFilter) {
+        return false;
+      }
+      if (!q) return true;
+      return (
+        item.title.toLowerCase().includes(q) ||
+        item.projectName.toLowerCase().includes(q) ||
+        item.workloadType.toLowerCase().includes(q) ||
+        item.deploymentModel.toLowerCase().includes(q)
+      );
+    });
+  }, [items, query, serviceFilter]);
+
   const handleCopy = async (id: string) => {
     const shareUrl = `${window.location.origin}/scenario/${id}`;
     try {
@@ -101,7 +124,9 @@ export function ScenarioListClient() {
         const data = (await response.json().catch(() => null)) as
           | ScenarioApiError
           | null;
-        setError(data?.error ?? `Failed to delete scenario (HTTP ${response.status}).`);
+        setError(
+          data?.error ?? `Failed to delete scenario (HTTP ${response.status}).`
+        );
         return;
       }
       setItems((prev) => prev.filter((item) => item.id !== id));
@@ -118,27 +143,74 @@ export function ScenarioListClient() {
 
   return (
     <div className="space-y-6">
-      {/* Public link notice */}
+      {/* Public link access notice */}
       <div className="flex items-start gap-2.5 rounded-xl border border-border bg-surface-subtle p-4 text-xs text-muted">
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent-text" aria-hidden="true" />
+        <Info
+          className="mt-0.5 h-4 w-4 shrink-0 text-accent-text"
+          aria-hidden="true"
+        />
         <p className="leading-relaxed">
-          <strong className="text-foreground">Academic sharing note:</strong>{" "}
-          This hackathon build does not require user login, so any saved
-          scenario is publicly viewable by anyone who has its shareable{" "}
-          <code className="font-mono text-foreground">/scenario/[id]</code> URL.
-          Do not store confidential or personal credentials in scenario titles
-          or descriptions.
+          <strong className="text-foreground">Public link access:</strong> Saved
+          scenarios are accessible via their shareable{" "}
+          <code className="font-mono text-foreground">/scenario/[id]</code> UUID
+          link without authentication. Do not include confidential data or
+          credentials in scenario titles or descriptions.
         </p>
       </div>
 
-      {/* Header bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm font-medium text-muted">
-          {loading
-            ? "Loading scenarios…"
-            : `${total} saved ${total === 1 ? "scenario" : "scenarios"} in Neon PostgreSQL`}
-        </p>
-        <div className="flex flex-wrap gap-2">
+      {/* Toolbar: search, filter, actions */}
+      <div className="cw-card flex flex-col gap-3 rounded-xl p-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-1 flex-col gap-2.5 sm:flex-row sm:items-center">
+          <div className="relative flex-1 sm:max-w-xs">
+            <Search
+              className="pointer-events-none absolute start-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted"
+              aria-hidden="true"
+            />
+            <label htmlFor="scenario-search" className="sr-only">
+              Search saved scenarios
+            </label>
+            <input
+              id="scenario-search"
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search title, project, type…"
+              className="w-full rounded-lg border border-border-strong bg-surface py-2 ps-8 pe-3 text-xs text-foreground placeholder:text-muted focus:border-accent"
+            />
+          </div>
+
+          <div
+            role="group"
+            aria-label="Filter by service model"
+            className="flex flex-wrap items-center gap-1 rounded-lg border border-border bg-surface-subtle p-1"
+          >
+            {SERVICE_FILTERS.map((filter) => {
+              const active = serviceFilter === filter;
+              return (
+                <button
+                  key={filter}
+                  type="button"
+                  onClick={() => setServiceFilter(filter)}
+                  aria-pressed={active}
+                  className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                    active
+                      ? "bg-accent text-white"
+                      : "text-muted hover:text-foreground"
+                  }`}
+                >
+                  {filter}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs text-muted">
+            {loading
+              ? "Loading…"
+              : `${filteredItems.length} of ${total}`}
+          </span>
           <button
             type="button"
             onClick={() => void fetchScenarios()}
@@ -153,7 +225,7 @@ export function ScenarioListClient() {
           </button>
           <Link
             href="/estimator"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-xs font-medium text-white hover:opacity-90"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-white hover:bg-accent-hover"
           >
             <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
             New Workload
@@ -193,7 +265,7 @@ export function ScenarioListClient() {
         </div>
       ) : items.length === 0 ? (
         /* Empty state */
-        <section className="rounded-2xl border border-border bg-surface p-8 text-center">
+        <section className="cw-card rounded-2xl p-8 text-center">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-accent-soft text-accent-text">
             <Bookmark className="h-6 w-6" aria-hidden="true" />
           </div>
@@ -201,30 +273,49 @@ export function ScenarioListClient() {
             No saved scenarios yet
           </h3>
           <p className="mx-auto mt-2 max-w-md text-sm text-muted">
-            Configure a workload in the Estimator, calculate costs, or run the
-            Elastic Scaling Simulator — then click{" "}
+            Configure a workload in the Estimator, analyze costs, or run the
+            Scaling Simulator — then click{" "}
             <strong className="text-foreground">Save Scenario</strong> to store
-            it in Neon PostgreSQL and get a shareable URL.
+            it in PostgreSQL and generate a shareable URL.
           </p>
           <Link
             href="/estimator"
-            className="mt-6 inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-medium text-white hover:opacity-90"
+            className="mt-6 inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-white hover:bg-accent-hover"
           >
             <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
             Open Workload Estimator
           </Link>
         </section>
+      ) : filteredItems.length === 0 ? (
+        <section className="cw-card rounded-2xl p-8 text-center">
+          <p className="text-sm font-semibold text-foreground">
+            No scenarios match your current filter
+          </p>
+          <p className="mt-1 text-xs text-muted">
+            Try clearing the search box or switching the service model filter.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setQuery("");
+              setServiceFilter("All");
+            }}
+            className="mt-4 rounded-lg border border-border-strong bg-surface px-3.5 py-2 text-xs font-medium text-foreground hover:bg-surface-subtle cursor-pointer"
+          >
+            Clear Filters
+          </button>
+        </section>
       ) : (
         /* Scenario cards */
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {items.map((item) => {
+          {filteredItems.map((item) => {
             const isDeleting = deletingId === item.id;
             const isConfirming = confirmDeleteId === item.id;
 
             return (
               <article
                 key={item.id}
-                className="flex flex-col justify-between rounded-xl border border-border bg-surface p-5"
+                className="cw-card-interactive flex flex-col justify-between rounded-xl p-5"
               >
                 <div>
                   <div className="flex flex-wrap items-start justify-between gap-2">
@@ -252,7 +343,7 @@ export function ScenarioListClient() {
                     <span className="rounded-md bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent-text">
                       {item.serviceModel}
                     </span>
-                    <span className="rounded-md border border-border bg-surface-subtle px-2 py-0.5 text-[11px] font-medium text-foreground">
+                    <span className="rounded-md bg-cyan-soft px-2 py-0.5 text-[11px] font-semibold text-cyan">
                       {item.deploymentModel}
                     </span>
                     {item.slaBreachHours > 0 && (
@@ -322,7 +413,10 @@ export function ScenarioListClient() {
                         >
                           {copiedId === item.id ? (
                             <>
-                              <Check className="h-3 w-3 text-success" aria-hidden="true" />
+                              <Check
+                                className="h-3 w-3 text-success"
+                                aria-hidden="true"
+                              />
                               Copied
                             </>
                           ) : (
@@ -343,7 +437,7 @@ export function ScenarioListClient() {
                         </button>
                         <Link
                           href={`/scenario/${item.id}`}
-                          className="inline-flex items-center gap-1 rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-white hover:opacity-90"
+                          className="inline-flex items-center gap-1 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent-hover"
                         >
                           Open
                           <ExternalLink className="h-3 w-3" aria-hidden="true" />

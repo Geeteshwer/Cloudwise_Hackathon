@@ -78,7 +78,7 @@ export function TrafficCurveEditor({
   return (
     <section
       aria-labelledby="traffic-curve-heading"
-      className="rounded-xl border border-border bg-surface p-5"
+      className="cw-card rounded-xl p-5"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
@@ -167,13 +167,13 @@ export function TrafficCurveEditor({
               <linearGradient id="cwTrafficFill" x1="0" y1="0" x2="0" y2="1">
                 <stop
                   offset="5%"
-                  stopColor="var(--cw-accent)"
-                  stopOpacity={0.28}
+                  stopColor="var(--cw-chart-blue)"
+                  stopOpacity={0.32}
                 />
                 <stop
                   offset="95%"
-                  stopColor="var(--cw-accent)"
-                  stopOpacity={0.02}
+                  stopColor="var(--cw-chart-cyan)"
+                  stopOpacity={0.03}
                 />
               </linearGradient>
             </defs>
@@ -210,23 +210,23 @@ export function TrafficCurveEditor({
             />
             <ReferenceLine
               y={stats.averageRps}
-              stroke="var(--cw-warning)"
+              stroke="var(--cw-chart-amber)"
               strokeDasharray="4 4"
               label={{
                 value: `Avg ${stats.averageRps}`,
                 position: "insideTopRight",
-                fill: "var(--cw-warning)",
+                fill: "var(--cw-chart-amber)",
                 fontSize: 11,
               }}
             />
             <Area
               type="monotone"
               dataKey="rps"
-              stroke="var(--cw-accent)"
-              strokeWidth={2}
+              stroke="var(--cw-chart-blue)"
+              strokeWidth={2.5}
               fill="url(#cwTrafficFill)"
               isAnimationActive={false}
-              activeDot={{ r: 4, strokeWidth: 0, fill: "var(--cw-accent)" }}
+              activeDot={{ r: 4.5, strokeWidth: 0, fill: "var(--cw-chart-cyan)" }}
             />
           </AreaChart>
         </ResponsiveContainer>

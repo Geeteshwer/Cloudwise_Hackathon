@@ -86,7 +86,7 @@ export function CompareTable({ report }: CompareTableProps) {
       ],
     },
     {
-      heading: "C. Monthly Cost Comparison (Phase 4 Outputs)",
+      heading: "C. Monthly Cost Comparison",
       rows: [
         {
           label: "On-Demand IaaS",
@@ -144,7 +144,7 @@ export function CompareTable({ report }: CompareTableProps) {
       ],
     },
     {
-      heading: "D. Elastic Scaling Comparison (Phase 5 Outputs)",
+      heading: "D. Elastic Scaling Comparison",
       rows: [
         {
           label: "Compute Profile",
@@ -199,7 +199,7 @@ export function CompareTable({ report }: CompareTableProps) {
   return (
     <section
       aria-labelledby="compare-matrix-heading"
-      className="overflow-hidden rounded-xl border border-border bg-surface"
+      className="cw-card overflow-hidden rounded-xl"
     >
       <div className="border-b border-border px-5 py-4">
         <h3

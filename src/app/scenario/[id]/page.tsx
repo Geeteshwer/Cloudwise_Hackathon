@@ -21,9 +21,9 @@ import { CopyShareLinkButton } from "@/components/scenarios/CopyShareLinkButton"
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Scenario Details — CloudWise",
+  title: "Scenario Details",
   description:
-    "Shareable CloudWise scenario snapshot loaded directly from Neon PostgreSQL.",
+    "Shareable CloudWise infrastructure scenario report loaded directly from Neon PostgreSQL.",
 };
 
 function formatDate(iso: string): string {
@@ -72,12 +72,12 @@ async function ScenarioDetailLoader({ id }: { id: string }) {
   return (
     <div className="space-y-6">
       {/* Header card */}
-      <section className="rounded-2xl border border-border bg-surface p-6">
+      <section className="cw-hero-surface rounded-2xl p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-3xl space-y-2">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center rounded-full bg-accent-soft px-2.5 py-0.5 text-[11px] font-medium text-accent-text">
-                Shared Scenario · Loaded from Neon PostgreSQL
+              <span className="inline-flex items-center rounded-full border border-accent/30 bg-accent-soft px-2.5 py-0.5 text-[11px] font-semibold text-accent-text">
+                Shared Infrastructure Report
               </span>
               <span className="inline-flex items-center gap-1 font-mono text-[11px] text-muted">
                 <CalendarClock className="h-3.5 w-3.5" aria-hidden="true" />
@@ -111,8 +111,8 @@ async function ScenarioDetailLoader({ id }: { id: string }) {
         <div className="mt-4 flex items-start gap-2 rounded-lg border border-border bg-surface-subtle p-3 text-[11px] text-muted">
           <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent-text" aria-hidden="true" />
           <span>
-            This URL is publicly readable without login so evaluators and
-            teammates can open it directly in any browser tab.
+            This URL is publicly readable via its UUID so collaborators can open
+            this infrastructure snapshot directly in any browser tab.
           </span>
         </div>
 
@@ -178,13 +178,13 @@ async function ScenarioDetailLoader({ id }: { id: string }) {
         </div>
       </section>
 
-      {/* Phase 3 Recommendation */}
+      {/* Architecture Recommendation */}
       <RecommendationPanel recommendation={recommendation} />
 
-      {/* Phase 4 Cost Comparison */}
+      {/* Monthly Cost Comparison */}
       <section
         aria-labelledby="saved-cost-heading"
-        className="space-y-4 rounded-2xl border border-border bg-surface p-5 sm:p-6"
+        className="cw-card space-y-4 rounded-2xl p-5 sm:p-6"
       >
         <div className="border-b border-border pb-3">
           <h3
@@ -200,10 +200,10 @@ async function ScenarioDetailLoader({ id }: { id: string }) {
         />
       </section>
 
-      {/* Phase 5 Elastic Scaling Summary + Charts */}
+      {/* Elastic Scaling Summary + Charts */}
       <section
         aria-labelledby="saved-scaling-heading"
-        className="space-y-5 rounded-2xl border border-border bg-surface p-5 sm:p-6"
+        className="cw-card space-y-5 rounded-2xl p-5 sm:p-6"
       >
         <div className="border-b border-border pb-3">
           <h3

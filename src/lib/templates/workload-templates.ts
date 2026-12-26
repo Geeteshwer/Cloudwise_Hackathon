@@ -150,7 +150,7 @@ export const WORKLOAD_TEMPLATES: readonly WorkloadTemplate[] = [
       "Academic administration system with daytime lecture and attendance spikes.",
     highlights: "3,200 users · Peak 185 req/s · Campus data residency",
     sample: buildTemplateSample({
-      projectName: "ABES Campus ERP (Sample)",
+      projectName: "Enterprise Campus ERP (Sample)",
       users: 3200,
       storageGb: 400,
       dataTransferGb: 250,

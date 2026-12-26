@@ -49,11 +49,13 @@ export async function exportComparisonPdf(
     s.title.length > 26 ? `${s.title.slice(0, 24)}…` : s.title
   );
 
-  // Branded header banner
-  doc.setFillColor(15, 23, 42);
+  // Branded header banner (Midnight navy + electric blue / cyan accent bar)
+  doc.setFillColor(6, 11, 24);
   doc.rect(0, 0, pageWidth, 74, "F");
   doc.setFillColor(37, 99, 235);
-  doc.rect(0, 74, pageWidth, 4, "F");
+  doc.rect(0, 74, pageWidth * 0.68, 4, "F");
+  doc.setFillColor(8, 145, 178);
+  doc.rect(pageWidth * 0.68, 74, pageWidth * 0.32, 4, "F");
 
   doc.setTextColor(255, 255, 255);
   doc.setFont("helvetica", "bold");
@@ -62,8 +64,8 @@ export async function exportComparisonPdf(
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(11);
-  doc.setTextColor(191, 219, 254);
-  doc.text("Scenario Comparison & Cloud Decision Report", margin + 96, 32);
+  doc.setTextColor(147, 197, 253);
+  doc.text("Cloud Infrastructure Analysis Report", margin + 98, 32);
 
   const generatedLabel = new Intl.DateTimeFormat("en-IN", {
     dateStyle: "long",
@@ -72,7 +74,7 @@ export async function exportComparisonPdf(
   doc.setFontSize(9);
   doc.setTextColor(203, 213, 225);
   doc.text(
-    `ABES Engineering College  |  Problem Statement 2  |  Generated: ${generatedLabel}`,
+    `Cloud Infrastructure Intelligence & Cost Optimization  |  Generated: ${generatedLabel}`,
     margin,
     54
   );
@@ -242,7 +244,7 @@ export async function exportComparisonPdf(
   autoTable(doc, {
     ...sharedTableOptions,
     startY: y,
-    head: [["3. Monthly Cost Comparison (ABES Rate Card)", ...cols]],
+    head: [["3. Monthly Cost Comparison (Simulation Rate Card)", ...cols]],
     body: [
       [
         "On-Demand IaaS",
@@ -417,12 +419,11 @@ export async function exportComparisonPdf(
   y += 13;
 
   const assumptions = [
-    "- Pricing uses the fictional official ABES rate card (INR), not live AWS, Azure, or GCP billing.",
+    "- Pricing uses the configurable CloudWise simulation rate card (INR), not live AWS, Azure, or GCP billing.",
     "- Monthly billing period is 30 days (720 hours). Target utilisation is 70%; minimum instances = 1; scale-up delay = 1 hour.",
-    "- SaaS includes storage (INR 2/GB/mo) and egress (INR 5/GB) strictly as an academic parity assumption.",
+    "- SaaS includes storage (INR 2/GB/mo) and egress (INR 5/GB) to maintain apples-to-apples comparison parity.",
     "- On-Premise uses 36-month hardware amortisation (INR 2,40,000 / 36) plus INR 3,000/month upkeep.",
-    "- Shared scenario URLs are publicly readable via UUID without authentication in this academic build.",
-    "- Roll-number personal variant (suffix 64) remains neutral until the official college mapping is provided.",
+    "- Shared scenario URLs are publicly readable via UUID without authentication. Avoid including confidential data.",
   ];
 
   doc.setFont("helvetica", "normal");
@@ -444,7 +445,7 @@ export async function exportComparisonPdf(
     doc.setFontSize(7.5);
     doc.setTextColor(100, 116, 139);
     doc.text(
-      "CloudWise  |  ABES Engineering College  |  Academic Rate Card (INR)",
+      "CloudWise  |  Cloud Infrastructure Intelligence & Cost Optimization  |  Simulation Rate Card (INR)",
       margin,
       pageHeight - 15
     );

@@ -75,7 +75,7 @@ export function ScalingCharts({ simulation }: ScalingChartsProps) {
       {/* Chart 1: Traffic vs Available Capacity */}
       <section
         aria-labelledby="chart-capacity-heading"
-        className="rounded-xl border border-border bg-surface p-5"
+        className="cw-card rounded-xl p-5"
       >
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div>
@@ -108,13 +108,13 @@ export function ScalingCharts({ simulation }: ScalingChartsProps) {
                 <linearGradient id="cwDemandFill" x1="0" y1="0" x2="0" y2="1">
                   <stop
                     offset="5%"
-                    stopColor="var(--cw-accent)"
-                    stopOpacity={0.28}
+                    stopColor="var(--cw-chart-blue)"
+                    stopOpacity={0.32}
                   />
                   <stop
                     offset="95%"
-                    stopColor="var(--cw-accent)"
-                    stopOpacity={0.02}
+                    stopColor="var(--cw-chart-cyan)"
+                    stopOpacity={0.03}
                   />
                 </linearGradient>
               </defs>
@@ -151,15 +151,15 @@ export function ScalingCharts({ simulation }: ScalingChartsProps) {
               <Area
                 type="monotone"
                 dataKey="Demand (req/s)"
-                stroke="var(--cw-accent)"
-                strokeWidth={2}
+                stroke="var(--cw-chart-blue)"
+                strokeWidth={2.5}
                 fill="url(#cwDemandFill)"
                 isAnimationActive={false}
               />
               <Line
                 type="stepAfter"
                 dataKey="Elastic Capacity"
-                stroke="var(--cw-success)"
+                stroke="var(--cw-chart-emerald)"
                 strokeWidth={2.5}
                 dot={false}
                 isAnimationActive={false}
@@ -167,7 +167,7 @@ export function ScalingCharts({ simulation }: ScalingChartsProps) {
               <Line
                 type="monotone"
                 dataKey="Fixed Capacity"
-                stroke="var(--cw-warning)"
+                stroke="var(--cw-chart-amber)"
                 strokeWidth={2}
                 strokeDasharray="5 4"
                 dot={false}
@@ -183,7 +183,7 @@ export function ScalingCharts({ simulation }: ScalingChartsProps) {
         {/* Chart 2: Instance Scaling */}
         <section
           aria-labelledby="chart-instances-heading"
-          className="rounded-xl border border-border bg-surface p-5"
+          className="cw-card rounded-xl p-5"
         >
           <h3
             id="chart-instances-heading"
@@ -242,15 +242,15 @@ export function ScalingCharts({ simulation }: ScalingChartsProps) {
                 <Legend wrapperStyle={{ fontSize: "12px" }} />
                 <Bar
                   dataKey="Required"
-                  fill="var(--cw-accent)"
-                  opacity={0.4}
+                  fill="var(--cw-chart-violet)"
+                  opacity={0.48}
                   radius={[4, 4, 0, 0]}
                   isAnimationActive={false}
                 />
                 <Line
                   type="stepAfter"
                   dataKey="Elastic Running"
-                  stroke="var(--cw-success)"
+                  stroke="var(--cw-chart-cyan)"
                   strokeWidth={2.5}
                   dot={false}
                   isAnimationActive={false}
@@ -258,7 +258,7 @@ export function ScalingCharts({ simulation }: ScalingChartsProps) {
                 <Line
                   type="monotone"
                   dataKey="Fixed Peak"
-                  stroke="var(--cw-warning)"
+                  stroke="var(--cw-chart-amber)"
                   strokeWidth={2}
                   strokeDasharray="5 4"
                   dot={false}
@@ -272,7 +272,7 @@ export function ScalingCharts({ simulation }: ScalingChartsProps) {
         {/* Chart 3: Monthly Cost Comparison */}
         <section
           aria-labelledby="chart-cost-heading"
-          className="rounded-xl border border-border bg-surface p-5"
+          className="cw-card rounded-xl p-5"
         >
           <h3
             id="chart-cost-heading"
@@ -335,13 +335,13 @@ export function ScalingCharts({ simulation }: ScalingChartsProps) {
                 <Legend wrapperStyle={{ fontSize: "12px" }} />
                 <Bar
                   dataKey="Fixed Peak"
-                  fill="var(--cw-warning)"
+                  fill="var(--cw-chart-amber)"
                   radius={[6, 6, 0, 0]}
                   isAnimationActive={false}
                 />
                 <Bar
                   dataKey="Elastic Scaling"
-                  fill="var(--cw-success)"
+                  fill="var(--cw-chart-emerald)"
                   radius={[6, 6, 0, 0]}
                   isAnimationActive={false}
                 />

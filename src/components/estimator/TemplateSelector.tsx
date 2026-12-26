@@ -37,19 +37,18 @@ export function TemplateSelector({
   onSelect,
 }: TemplateSelectorProps) {
   return (
-    <fieldset className="rounded-xl border border-border bg-surface p-5">
+    <fieldset className="cw-card rounded-xl p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <legend className="text-sm font-semibold text-foreground">
           1. Choose a Workload Template
         </legend>
-        <span className="rounded-full border border-warning/35 bg-warning-soft px-2.5 py-0.5 text-[11px] font-medium text-warning">
-          Illustrative sample values
+        <span className="rounded-full border border-cyan/35 bg-cyan-soft px-2.5 py-0.5 text-[11px] font-semibold text-cyan">
+          Illustrative presets
         </span>
       </div>
       <p className="mt-1 text-xs text-muted">
-        Start with a realistic preset and edit any number below. Sample presets
-        are for demonstration only — official pricing comes from the ABES rate
-        card.
+        Start with a realistic baseline and customize any value below. Cost
+        estimates use the centralized simulation rate card.
       </p>
 
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
@@ -63,9 +62,9 @@ export function TemplateSelector({
               type="button"
               onClick={() => onSelect(template.id)}
               aria-pressed={isSelected}
-              className={`group flex flex-col items-start rounded-xl border p-3.5 text-left transition-colors cursor-pointer ${
+              className={`group flex flex-col items-start rounded-xl border p-3.5 text-left transition-all cursor-pointer ${
                 isSelected
-                  ? "border-accent bg-accent-soft/70"
+                  ? "border-accent bg-accent-soft/75 shadow-sm ring-1 ring-accent/40"
                   : "border-border bg-surface hover:border-border-strong hover:bg-surface-subtle/70"
               }`}
             >

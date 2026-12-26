@@ -19,6 +19,10 @@ import {
   TrendingDown,
 } from "lucide-react";
 import { formatInr } from "@/config/rate-card";
+import {
+  formatDisplayNote,
+  isInternalVariantNote,
+} from "@/lib/ui/display-copy";
 import type { CostComparisonSuccess } from "@/types/cost";
 import type { WorkloadInput } from "@/types/workload";
 
@@ -72,7 +76,7 @@ export function CostComparisonView({
         aria-label="Cost comparison summary"
         className="grid grid-cols-1 gap-4 lg:grid-cols-3"
       >
-        <div className="rounded-xl border border-success/40 bg-success-soft/60 p-5 lg:col-span-2">
+        <div className="cw-card rounded-xl border-success/45 bg-success-soft/50 p-5 lg:col-span-2">
           <div className="flex items-start gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-success text-white">
               <Award className="h-5 w-5" aria-hidden="true" />
@@ -97,12 +101,12 @@ export function CostComparisonView({
           </div>
         </div>
 
-        <div className="rounded-xl border border-border bg-surface p-5">
+        <div className="cw-card rounded-xl p-5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted">
               Savings vs Most Expensive
             </span>
-            <TrendingDown className="h-4 w-4 text-accent-text" aria-hidden="true" />
+            <TrendingDown className="h-4 w-4 text-cyan" aria-hidden="true" />
           </div>
           <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-foreground">
             {formatInr(savingsVsMostExpensive.amountInr, 2)}
@@ -130,7 +134,7 @@ export function CostComparisonView({
                 className="mt-0.5 h-4.5 w-4.5 shrink-0 text-warning"
                 aria-hidden="true"
               />
-              <p className="leading-relaxed">{warning}</p>
+              <p className="leading-relaxed">{formatDisplayNote(warning)}</p>
             </div>
           ))}
         </section>
@@ -160,10 +164,10 @@ export function CostComparisonView({
             return (
               <article
                 key={opt.id}
-                className={`flex flex-col rounded-xl border p-4 ${
+                className={`flex flex-col rounded-xl p-4 ${
                   isCheapest
-                    ? "border-success bg-success-soft/35"
-                    : "border-border bg-surface"
+                    ? "cw-card border-success/60 bg-success-soft/35"
+                    : "cw-card"
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
@@ -225,7 +229,7 @@ export function CostComparisonView({
       {/* Stacked monthly total comparison chart */}
       <section
         aria-labelledby="cost-chart-heading"
-        className="rounded-xl border border-border bg-surface p-5"
+        className="cw-card rounded-xl p-5"
       >
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div>
@@ -297,21 +301,21 @@ export function CostComparisonView({
               <Bar
                 dataKey="Compute"
                 stackId="total"
-                fill="var(--cw-accent)"
+                fill="var(--cw-chart-blue)"
                 radius={[0, 0, 0, 0]}
                 isAnimationActive={false}
               />
               <Bar
                 dataKey="Storage"
                 stackId="total"
-                fill="var(--cw-success)"
+                fill="var(--cw-chart-cyan)"
                 radius={[0, 0, 0, 0]}
                 isAnimationActive={false}
               />
               <Bar
                 dataKey="Data Transfer"
                 stackId="total"
-                fill="var(--cw-warning)"
+                fill="var(--cw-chart-amber)"
                 radius={[6, 6, 0, 0]}
                 isAnimationActive={false}
               />
@@ -323,7 +327,7 @@ export function CostComparisonView({
       {/* Detailed breakdown table */}
       <section
         aria-labelledby="cost-table-heading"
-        className="overflow-hidden rounded-xl border border-border bg-surface"
+        className="cw-card overflow-hidden rounded-xl"
       >
         <div className="border-b border-border px-5 py-4">
           <h3
@@ -410,7 +414,7 @@ export function CostComparisonView({
       {/* IaaS VM tier matrix (Small vs Medium vs Large) */}
       <section
         aria-labelledby="vm-matrix-heading"
-        className="overflow-hidden rounded-xl border border-border bg-surface"
+        className="cw-card overflow-hidden rounded-xl"
       >
         <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border px-5 py-4">
           <div>
@@ -498,10 +502,10 @@ export function CostComparisonView({
         </div>
       </section>
 
-      {/* Academic assumptions */}
+      {/* Modeling assumptions */}
       <section
         aria-labelledby="cost-assumptions-heading"
-        className="rounded-xl border border-border bg-surface p-5"
+        className="cw-card rounded-xl p-5"
       >
         <div className="flex items-center gap-2">
           <Info className="h-4 w-4 text-accent-text" aria-hidden="true" />
@@ -509,20 +513,22 @@ export function CostComparisonView({
             id="cost-assumptions-heading"
             className="text-sm font-semibold text-foreground"
           >
-            Calculation Assumptions & Methodology
+            Modeling Assumptions & Methodology
           </h3>
         </div>
 
         <ul className="mt-3 space-y-1.5 text-xs leading-relaxed text-muted">
-          {academicNotes.map((note) => (
-            <li key={note} className="flex items-start gap-2">
-              <span
-                className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent"
-                aria-hidden="true"
-              />
-              <span>{note}</span>
-            </li>
-          ))}
+          {academicNotes
+            .filter((note) => !isInternalVariantNote(note))
+            .map((note) => (
+              <li key={note} className="flex items-start gap-2">
+                <span
+                  className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent"
+                  aria-hidden="true"
+                />
+                <span>{formatDisplayNote(note)}</span>
+              </li>
+            ))}
         </ul>
 
         <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
@@ -534,7 +540,7 @@ export function CostComparisonView({
               <p className="font-semibold text-foreground">{opt.label}</p>
               <ul className="mt-1.5 space-y-1 text-[11px] leading-snug text-muted">
                 {opt.assumptions.map((item) => (
-                  <li key={item}>• {item}</li>
+                  <li key={item}>• {formatDisplayNote(item)}</li>
                 ))}
               </ul>
             </div>
