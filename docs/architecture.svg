@@ -1,0 +1,227 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 940" width="1280" height="940" role="img" aria-labelledby="arch-title arch-desc">
+  <title id="arch-title">CloudWise System Architecture Diagram</title>
+  <desc id="arch-desc">Deployment boundaries, service models, request-response flows, and database read-write paths for CloudWise running on Vercel and Neon PostgreSQL.</desc>
+  <defs>
+    <style>
+      .font { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+      .title { font-size: 24px; font-weight: 700; fill: #0b1426; }
+      .subtitle { font-size: 13px; fill: #4a5d7c; }
+      .zone-label { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+      .zone-sub { font-size: 11px; fill: #4a5d7c; }
+      .box-title { font-size: 13px; font-weight: 700; fill: #0b1426; }
+      .box-body { font-size: 11px; fill: #334155; }
+      .box-mono { font-size: 10.5px; fill: #1d4ed8; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+      .flow-label { font-size: 10.5px; font-weight: 600; fill: #1e293b; }
+      .badge-text { font-size: 10px; font-weight: 700; }
+      .legend-text { font-size: 11px; fill: #334155; }
+    </style>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arrow-cyan" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0891b2"/>
+    </marker>
+    <marker id="arrow-emerald" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+    </marker>
+    <filter id="card-shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0b1426" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <!-- Canvas background -->
+  <rect width="1280" height="940" fill="#f4f7fc"/>
+
+  <!-- Top Header Banner -->
+  <rect x="0" y="0" width="1280" height="82" fill="#060b18"/>
+  <rect x="0" y="82" width="880" height="4" fill="#2563eb"/>
+  <rect x="880" y="82" width="400" height="4" fill="#0891b2"/>
+  <text x="40" y="38" class="font" font-size="22" font-weight="700" fill="#ffffff">CloudWise — System Architecture &amp; Deployment Topology</text>
+  <text x="40" y="60" class="font" font-size="12.5" fill="#94a8cb">Actual implemented architecture · Next.js 16 App Router (Vercel Hobby) · Drizzle ORM · Neon PostgreSQL (Free Tier)</text>
+  <rect x="1084" y="25" width="156" height="32" rx="16" fill="#162b5c" stroke="#3b82f6" stroke-width="1"/>
+  <text x="1162" y="45" text-anchor="middle" class="font" font-size="11" font-weight="700" fill="#93c5fd">Problem 2 · Stateless</text>
+
+  <!-- ZONE 1: Client Layer -->
+  <rect x="40" y="110" width="1200" height="116" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="56" y="100" width="215" height="20" rx="10" fill="#e0e7ff"/>
+  <text x="163" y="114" text-anchor="middle" class="font zone-label" fill="#3730a3">Client Layer · User Device</text>
+
+  <!-- User / Browser -->
+  <rect x="64" y="136" width="320" height="72" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" filter="url(#card-shadow)"/>
+  <text x="80" y="159" class="font box-title">User / Web Browser (Desktop &amp; Mobile)</text>
+  <text x="80" y="177" class="font box-body">Interactive SaaS UI, light/dark theme, Recharts,</text>
+  <text x="80" y="193" class="font box-body">and client-side validation</text>
+
+  <!-- Shareable URL Visitor -->
+  <rect x="424" y="136" width="330" height="72" rx="8" fill="#ecfeff" stroke="#0891b2" stroke-width="1.2" filter="url(#card-shadow)"/>
+  <text x="440" y="159" class="font box-title">Shareable Scenario Visitor</text>
+  <text x="440" y="177" class="font box-mono" fill="#0e7490">GET /scenario/[uuid]</text>
+  <text x="440" y="193" class="font box-body">Public UUID link · No login required</text>
+
+  <!-- Browser-local features -->
+  <rect x="794" y="136" width="422" height="72" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" filter="url(#card-shadow)"/>
+  <text x="810" y="159" class="font box-title">Client-Side Helpers (No Server State)</text>
+  <text x="810" y="177" class="font box-body">• <tspan class="mono" fill="#1e293b">sessionStorage</tspan> — tab-local draft workload cache</text>
+  <text x="810" y="193" class="font box-body">• <tspan class="mono" fill="#1e293b">jsPDF + jspdf-autotable</tspan> — in-browser PDF report export</text>
+
+  <!-- Arrows Client -> Vercel -->
+  <line x1="224" y1="208" x2="224" y2="278" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrow-blue)" marker-start="url(#arrow-blue)"/>
+  <rect x="234" y="232" width="160" height="22" rx="4" fill="#eff6ff" stroke="#bfdbfe"/>
+  <text x="314" y="247" text-anchor="middle" class="font flow-label">HTTPS · HTML / JSON</text>
+
+  <line x1="589" y1="208" x2="589" y2="278" stroke="#0891b2" stroke-width="2" marker-end="url(#arrow-cyan)" marker-start="url(#arrow-cyan)"/>
+  <rect x="600" y="232" width="175" height="22" rx="4" fill="#ecfeff" stroke="#a5f3fc"/>
+  <text x="687" y="247" text-anchor="middle" class="font flow-label">HTTPS · SSR Scenario Read</text>
+
+  <!-- ZONE 2: Vercel Platform -->
+  <rect x="40" y="278" width="1200" height="444" rx="14" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <rect x="56" y="266" width="380" height="22" rx="11" fill="#1d4ed8"/>
+  <text x="246" y="281" text-anchor="middle" class="font zone-label" fill="#ffffff">Vercel Hobby · PaaS / Serverless Functions</text>
+  <text x="1220" y="300" text-anchor="end" class="font zone-sub">Security headers via next.config.ts (CSP, HSTS, X-Frame-Options, nosniff, Referrer-Policy)</text>
+
+  <!-- Sub-layer A: Frontend -->
+  <rect x="64" y="314" width="1152" height="90" rx="10" fill="#f0f6ff" stroke="#93c5fd" stroke-width="1.2"/>
+  <text x="80" y="334" class="font zone-label" fill="#1d4ed8">1. Next.js 16 App Router Frontend (PaaS · Static + Dynamic SSR)</text>
+
+  <rect x="80" y="344" width="540" height="48" rx="6" fill="#ffffff" stroke="#bfdbfe"/>
+  <text x="94" y="364" class="font box-title">Pages &amp; React 19 UI Components</text>
+  <text x="94" y="381" class="font box-mono">/, /estimator, /how-we-decide, /costs, /scaling, /scenarios, /compare, /about</text>
+
+  <rect x="640" y="344" width="295" height="48" rx="6" fill="#ecfeff" stroke="#67e8f9"/>
+  <text x="654" y="364" class="font box-title">Dynamic Server Component</text>
+  <text x="654" y="381" class="font box-mono" fill="#0e7490">/scenario/[id] · await connection()</text>
+
+  <rect x="955" y="344" width="245" height="48" rx="6" fill="#ffffff" stroke="#bfdbfe"/>
+  <text x="969" y="364" class="font box-title">Visualization &amp; Copy</text>
+  <text x="969" y="381" class="font box-body">Recharts · Tailwind CSS v4 · Theme toggle</text>
+
+  <!-- Arrow Frontend -> API -->
+  <line x1="350" y1="404" x2="350" y2="430" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arrow-blue)" marker-start="url(#arrow-blue)"/>
+  <text x="360" y="421" class="font flow-label">fetch() JSON API</text>
+
+  <!-- Direct SSR -> ORM arrow (right lane) -->
+  <path d="M 788 392 L 788 416 L 1188 416 L 1188 648 L 1068 648" fill="none" stroke="#0891b2" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arrow-cyan)"/>
+  <rect x="900" y="406" width="205" height="19" rx="4" fill="#ecfeff" stroke="#a5f3fc"/>
+  <text x="1002" y="419" text-anchor="middle" class="font flow-label" fill="#0e7490">Server-only Drizzle read (UUID)</text>
+
+  <!-- Sub-layer B: API Routes -->
+  <rect x="64" y="430" width="1080" height="86" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="80" y="450" class="font zone-label" fill="#0f172a">2. Next.js API Route Handlers (FaaS / Serverless · Stateless · no-store on dynamic routes)</text>
+
+  <rect x="80" y="460" width="138" height="44" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="149" y="478" text-anchor="middle" class="font box-mono">GET /api/health</text>
+  <text x="149" y="494" text-anchor="middle" class="font box-body">Status &amp; commit</text>
+
+  <rect x="228" y="460" width="148" height="44" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="302" y="478" text-anchor="middle" class="font box-mono">POST /api/estimate</text>
+  <text x="302" y="494" text-anchor="middle" class="font box-body">Rules + 5 costs</text>
+
+  <rect x="386" y="460" width="182" height="44" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="477" y="478" text-anchor="middle" class="font box-mono" font-size="9.5">POST /api/scaling-simulation</text>
+  <text x="477" y="494" text-anchor="middle" class="font box-body">24h elastic sim</text>
+
+  <rect x="578" y="460" width="160" height="44" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="658" y="478" text-anchor="middle" class="font box-mono" font-size="9.5">GET/POST /api/scenarios</text>
+  <text x="658" y="494" text-anchor="middle" class="font box-body">List &amp; persist</text>
+
+  <rect x="748" y="460" width="180" height="44" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="838" y="478" text-anchor="middle" class="font box-mono" font-size="9.5">GET/DEL /api/scenarios/[id]</text>
+  <text x="838" y="494" text-anchor="middle" class="font box-body">Fetch &amp; delete</text>
+
+  <rect x="938" y="460" width="192" height="44" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="1034" y="478" text-anchor="middle" class="font box-mono" font-size="9.5">GET /api/scenarios/compare</text>
+  <text x="1034" y="494" text-anchor="middle" class="font box-body">Batched IN (2–4 IDs)</text>
+
+  <!-- Arrow API -> Business Logic -->
+  <line x1="600" y1="516" x2="600" y2="536" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+
+  <!-- Sub-layer C: Business Logic -->
+  <rect x="64" y="536" width="1080" height="84" rx="10" fill="#f5f3ff" stroke="#a5b4fc" stroke-width="1.2"/>
+  <text x="80" y="556" class="font zone-label" fill="#4338ca">3. Pure TypeScript Business Logic (src/lib/) &amp; Security Guards</text>
+
+  <rect x="80" y="566" width="166" height="44" rx="6" fill="#ffffff" stroke="#c7d2fe"/>
+  <text x="163" y="584" text-anchor="middle" class="font box-title" font-size="11.5">Validation &amp; Security</text>
+  <text x="163" y="599" text-anchor="middle" class="font box-body" font-size="10">64 KB cap · UUID · Safe log</text>
+
+  <rect x="256" y="566" width="168" height="44" rx="6" fill="#ffffff" stroke="#c7d2fe"/>
+  <text x="340" y="584" text-anchor="middle" class="font box-title" font-size="11.5">Recommendation Engine</text>
+  <text x="340" y="599" text-anchor="middle" class="font box-body" font-size="10">IaaS/PaaS/SaaS + Deploy</text>
+
+  <rect x="434" y="566" width="162" height="44" rx="6" fill="#ffffff" stroke="#c7d2fe"/>
+  <text x="515" y="584" text-anchor="middle" class="font box-title" font-size="11.5">5-Way Cost Calculator</text>
+  <text x="515" y="599" text-anchor="middle" class="font box-body" font-size="10">Compute + Storage + Egress</text>
+
+  <rect x="606" y="566" width="174" height="44" rx="6" fill="#ffffff" stroke="#c7d2fe"/>
+  <text x="693" y="584" text-anchor="middle" class="font box-title" font-size="11.5">Elastic Scaling Simulator</text>
+  <text x="693" y="599" text-anchor="middle" class="font box-body" font-size="10">24h · 1h lag · SLA breaches</text>
+
+  <rect x="790" y="566" width="172" height="44" rx="6" fill="#ffffff" stroke="#c7d2fe"/>
+  <text x="876" y="584" text-anchor="middle" class="font box-title" font-size="11.5">Scenario &amp; Compare</text>
+  <text x="876" y="599" text-anchor="middle" class="font box-body" font-size="10">Recompute + Verdict rules</text>
+
+  <rect x="972" y="566" width="158" height="44" rx="6" fill="#fffbeb" stroke="#fcd34d"/>
+  <text x="1051" y="584" text-anchor="middle" class="font box-title" font-size="11.5">Config (Single Source)</text>
+  <text x="1051" y="599" text-anchor="middle" class="font box-body" font-size="10">rate-card · variant · app</text>
+
+  <!-- Arrow Business Logic -> Drizzle ORM -->
+  <line x1="600" y1="620" x2="600" y2="638" stroke="#059669" stroke-width="1.8" marker-end="url(#arrow-emerald)" marker-start="url(#arrow-emerald)"/>
+
+  <!-- Sub-layer D: Drizzle ORM -->
+  <rect x="64" y="638" width="1004" height="62" rx="10" fill="#ecfdf5" stroke="#34d399" stroke-width="1.4"/>
+  <text x="82" y="661" class="font zone-label" fill="#047857">4. Data Access Layer — Server-Only (Never bundled in browser)</text>
+  <text x="82" y="683" class="font box-body"><tspan class="font" font-weight="700" fill="#065f46">Drizzle ORM + @neondatabase/serverless (neon-http)</tspan>  ·  <tspan class="mono" fill="#065f46">src/db/index.ts</tspan>  ·  <tspan class="mono" fill="#065f46">src/db/schema.ts</tspan>  ·  Parameterized SQL over HTTPS</text>
+
+  <!-- Arrow Vercel ORM -> Neon Pooler -->
+  <line x1="566" y1="722" x2="566" y2="764" stroke="#059669" stroke-width="2.2" marker-end="url(#arrow-emerald)" marker-start="url(#arrow-emerald)"/>
+  <rect x="578" y="732" width="236" height="22" rx="4" fill="#ecfdf5" stroke="#6ee7b7"/>
+  <text x="696" y="747" text-anchor="middle" class="font flow-label" fill="#065f46">Pooled DATABASE_URL · Read / Write</text>
+
+  <!-- ZONE 3: Neon PostgreSQL -->
+  <rect x="40" y="764" width="840" height="110" rx="12" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+  <rect x="56" y="754" width="320" height="20" rx="10" fill="#059669"/>
+  <text x="216" y="768" text-anchor="middle" class="font zone-label" fill="#ffffff">Neon Free Tier · Managed DBaaS</text>
+
+  <rect x="64" y="790" width="286" height="66" rx="8" fill="#ecfdf5" stroke="#6ee7b7"/>
+  <text x="80" y="813" class="font box-title">PgBouncer Connection Pooler</text>
+  <text x="80" y="831" class="font box-mono" fill="#047857">*-pooler.*.neon.tech (sslmode=require)</text>
+  <text x="80" y="847" class="font box-body">Multiplexes serverless invocations</text>
+
+  <line x1="350" y1="823" x2="394" y2="823" stroke="#059669" stroke-width="2" marker-end="url(#arrow-emerald)" marker-start="url(#arrow-emerald)"/>
+
+  <rect x="394" y="790" width="462" height="66" rx="8" fill="#f0fdf4" stroke="#34d399" filter="url(#card-shadow)"/>
+  <text x="412" y="813" class="font box-title">Neon PostgreSQL Database (Persistent Storage)</text>
+  <text x="412" y="831" class="font box-body">• <tspan class="mono" fill="#065f46">workloads</tspan> (inputs + 24h JSONB)  • <tspan class="mono" fill="#065f46">scenarios</tspan> (Phase 3–5 JSONB snapshots)</text>
+  <text x="412" y="847" class="font box-body">• Foreign key <tspan class="mono" fill="#065f46">workload_id</tspan> (<tspan class="mono" fill="#065f46">ON DELETE CASCADE</tspan>) · B-tree indexes</text>
+
+  <!-- ZONE 4: Local / CLI Migration -->
+  <rect x="920" y="764" width="320" height="110" rx="12" fill="#ffffff" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <rect x="936" y="754" width="218" height="20" rx="10" fill="#475569"/>
+  <text x="1045" y="768" text-anchor="middle" class="font zone-label" fill="#ffffff">Local CLI · Migrations Only</text>
+
+  <rect x="940" y="790" width="280" height="66" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="956" y="813" class="font box-title">Drizzle Kit / src/db/migrate.ts</text>
+  <text x="956" y="831" class="font box-mono" fill="#475569">DATABASE_URL_UNPOOLED</text>
+  <text x="956" y="847" class="font box-body">Applies ./drizzle/*.sql DDL directly</text>
+
+  <line x1="920" y1="823" x2="858" y2="823" stroke="#64748b" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arrow-slate)"/>
+
+  <!-- Footer Legend -->
+  <rect x="40" y="890" width="1200" height="36" rx="8" fill="#ffffff" stroke="#e2e8f0"/>
+  <line x1="56" y1="908" x2="82" y2="908" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrow-blue)"/>
+  <text x="88" y="912" class="font legend-text">App HTTPS / JSON</text>
+
+  <line x1="215" y1="908" x2="241" y2="908" stroke="#0891b2" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arrow-cyan)"/>
+  <text x="247" y="912" class="font legend-text">Public Scenario SSR</text>
+
+  <line x1="382" y1="908" x2="408" y2="908" stroke="#059669" stroke-width="2" marker-end="url(#arrow-emerald)"/>
+  <text x="414" y="912" class="font legend-text">Pooled DB Read / Write</text>
+
+  <line x1="566" y1="908" x2="592" y2="908" stroke="#64748b" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arrow-slate)"/>
+  <text x="598" y="912" class="font legend-text">Direct DDL Migrations Only</text>
+
+  <text x="1224" y="912" text-anchor="end" class="font" font-size="10.5" fill="#64748b">Scope: No object storage · No Redis · No auth layer implemented</text>
+</svg>

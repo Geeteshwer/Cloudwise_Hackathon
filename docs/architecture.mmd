@@ -1,0 +1,77 @@
+flowchart TB
+  subgraph CLIENT["Client Layer · User Device (SaaS Browser)"]
+    USER["User / Browser<br/>Desktop or Mobile"]
+    SHARE["Shareable URL Visitor<br/>GET /scenario/[uuid]<br/>(No login required)"]
+    SESS["Browser sessionStorage<br/>Tab-local draft cache"]
+    PDF["Client-Side PDF Export<br/>jsPDF + jspdf-autotable"]
+  end
+
+  subgraph VERCEL["Vercel Hobby Platform · PaaS / Serverless (HTTPS + Security Headers)"]
+    direction TB
+
+    subgraph FRONTEND["Next.js 16 App Router Frontend"]
+      PAGES["UI Pages & React 19 Components<br/>/, /estimator, /how-we-decide, /costs,<br/>/scaling, /scenarios, /compare, /about"]
+      SSR["Dynamic Server Component<br/>/scenario/[id] (force-dynamic via connection())"]
+      CHARTS["Recharts Visualizations<br/>Traffic, Costs, Scaling, Comparison"]
+    end
+
+    subgraph API["Next.js Serverless API Route Handlers (FaaS / Stateless)"]
+      HEALTH["GET /api/health"]
+      EST["POST /api/estimate"]
+      SCALE["POST /api/scaling-simulation"]
+      SCEN["GET / POST /api/scenarios"]
+      SCEN_ID["GET / DELETE /api/scenarios/[id]"]
+      SCEN_CMP["GET /api/scenarios/compare?ids=..."]
+      SEC["Security Layer (src/lib/security/http.ts)<br/>64 KB JSON cap · Pagination clamp · Safe logs"]
+    end
+
+    subgraph LOGIC["Pure TypeScript Business Logic (src/lib/)"]
+      VAL["Workload & Scenario Validation<br/>src/lib/validation/ · src/lib/scenarios/"]
+      REC["Recommendation Engine<br/>src/lib/recommendation/"]
+      COST["5-Way Cost Calculator<br/>src/lib/cost/"]
+      SIM["24-Hour Elastic Scaling Simulator<br/>src/lib/scaling/"]
+      CMP["Comparison & Verdict Engine<br/>src/lib/compare/"]
+      CFG["Centralized Config (src/config/)<br/>rate-card.ts · variant.ts · app.ts"]
+    end
+
+    subgraph ORM["Data Access Layer (Server-Only)"]
+      DRZ["Drizzle ORM + neon-http Driver<br/>src/db/index.ts · src/db/schema.ts<br/>Parameterized SQL over HTTPS"]
+    end
+  end
+
+  subgraph NEON["Neon Free Tier · Managed DBaaS (PostgreSQL)"]
+    POOL["PgBouncer Connection Pooler<br/>Pooled DATABASE_URL (-pooler host)"]
+    DB[("Neon PostgreSQL<br/>Tables: workloads, scenarios<br/>Foreign key: workload_id (ON DELETE CASCADE)")]
+  end
+
+  subgraph DEV["Local Developer / CI Migration Only"]
+    MIG["Drizzle Kit / migrate.ts<br/>Direct DATABASE_URL_UNPOOLED"]
+  end
+
+  USER <-->|"HTTPS · HTML / CSS / JS"| PAGES
+  USER -.->|"Draft state (tab-local)"| SESS
+  USER -->|"Export comparison report"| PDF
+  SHARE <-->|"HTTPS · Public UUID read"| SSR
+
+  PAGES --> CHARTS
+  PAGES <-->|"JSON Request / Response (fetch)"| API
+  SSR -->|"Direct server read (no client DB)"| DRZ
+
+  API --> SEC
+  EST --> VAL --> REC
+  VAL --> COST
+  SCALE --> VAL --> SIM
+  SCEN --> VAL --> REC
+  SCEN --> COST
+  SCEN --> SIM
+  SCEN --> DRZ
+  SCEN_ID --> DRZ
+  SCEN_CMP --> DRZ
+  SCEN_CMP --> CMP
+  REC -.-> CFG
+  COST -.-> CFG
+  SIM -.-> CFG
+
+  DRZ <-->|"HTTPS SQL (Read / Write)"| POOL
+  POOL <--> DB
+  MIG -->|"Direct TLS (Schema DDL only)"| DB
