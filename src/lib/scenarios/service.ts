@@ -1,4 +1,4 @@
-import { count, desc, eq, sql } from "drizzle-orm";
+import { count, desc, eq, inArray, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import { scenarios, workloads } from "@/db/schema";
 import { generateCloudRecommendation } from "@/lib/recommendation/recommendation-engine";
@@ -214,8 +214,47 @@ export async function getScenarioDetailById(
     return null;
   }
 
-  const { scenario, workload } = rows[0];
+  return mapJoinedRowToScenarioDetail(rows[0].scenario, rows[0].workload);
+}
 
+/**
+ * Fetches multiple saved scenarios in a single parameterized SQL query using
+ * IN (...) rather than N round trips. Preserves caller order and returns null
+ * for any missing ID.
+ */
+export async function getScenarioDetailsByIds(
+  ids: readonly string[]
+): Promise<Array<{ id: string; detail: ScenarioDetail | null }>> {
+  if (ids.length === 0) return [];
+  const db = getDb();
+
+  const rows = await db
+    .select({
+      scenario: scenarios,
+      workload: workloads,
+    })
+    .from(scenarios)
+    .innerJoin(workloads, eq(scenarios.workloadId, workloads.id))
+    .where(inArray(scenarios.id, [...ids]));
+
+  const byId = new Map<string, ScenarioDetail>();
+  for (const row of rows) {
+    byId.set(
+      row.scenario.id.toLowerCase(),
+      mapJoinedRowToScenarioDetail(row.scenario, row.workload)
+    );
+  }
+
+  return ids.map((id) => ({
+    id,
+    detail: byId.get(id.toLowerCase()) ?? null,
+  }));
+}
+
+function mapJoinedRowToScenarioDetail(
+  scenario: typeof scenarios.$inferSelect,
+  workload: typeof workloads.$inferSelect
+): ScenarioDetail {
   const reconstructedWorkload: WorkloadInput = {
     projectName: workload.projectName,
     users: workload.users,

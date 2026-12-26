@@ -10,25 +10,23 @@ import {
   listScenarioRecords,
   ScenarioEngineError,
 } from "@/lib/scenarios/service";
-
-const DEFAULT_LIMIT = 20;
-const MAX_LIMIT = 100;
+import {
+  logSafeServerError,
+  NO_STORE_HEADERS,
+  parsePaginationParams,
+  readBoundedJson,
+} from "@/lib/security/http";
 
 /**
  * GET /api/scenarios?limit=20&offset=0
- * Returns paginated summaries of saved scenarios from Neon PostgreSQL.
+ * Returns bounded, paginated summaries of saved scenarios from Neon PostgreSQL.
  */
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
-  const rawLimit = Number(searchParams.get("limit") ?? DEFAULT_LIMIT);
-  const rawOffset = Number(searchParams.get("offset") ?? 0);
-
-  const limit = Number.isFinite(rawLimit)
-    ? Math.max(1, Math.min(MAX_LIMIT, Math.trunc(rawLimit)))
-    : DEFAULT_LIMIT;
-  const offset = Number.isFinite(rawOffset)
-    ? Math.max(0, Math.trunc(rawOffset))
-    : 0;
+  const { limit, offset } = parsePaginationParams(
+    searchParams.get("limit"),
+    searchParams.get("offset")
+  );
 
   try {
     const { items, total } = await listScenarioRecords({ limit, offset });
@@ -39,38 +37,33 @@ export async function GET(request: Request) {
       limit,
       offset,
     };
-    return NextResponse.json(payload, { status: 200 });
+    return NextResponse.json(payload, { status: 200, headers: NO_STORE_HEADERS });
   } catch (err) {
-    console.error(
-      "GET /api/scenarios error:",
-      err instanceof Error ? err.message : "Database error"
-    );
+    logSafeServerError("GET /api/scenarios", err);
     const payload: ScenarioApiError = {
       success: false,
       error: "Unable to load saved scenarios right now.",
     };
-    return NextResponse.json(payload, { status: 500 });
+    return NextResponse.json(payload, { status: 500, headers: NO_STORE_HEADERS });
   }
 }
 
 /**
  * POST /api/scenarios
- * Validates workload input server-side, runs Phase 3–5 engines deterministically,
- * persists workload + scenario to Neon PostgreSQL, and returns a shareable URL.
+ * Accepts a bounded JSON body, validates server-side, recomputes Phase 3–5
+ * results deterministically, and persists to Neon PostgreSQL.
  */
 export async function POST(request: Request) {
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
+  const bodyResult = await readBoundedJson(request);
+  if (!bodyResult.ok) {
     const payload: ScenarioApiError = {
       success: false,
-      error: "Invalid JSON body. Please send a properly formatted JSON payload.",
+      error: bodyResult.error,
     };
-    return NextResponse.json(payload, { status: 400 });
+    return NextResponse.json(payload, { status: bodyResult.status });
   }
 
-  const parsed = parseSaveScenarioBody(body);
+  const parsed = parseSaveScenarioBody(bodyResult.data);
   if (!parsed.data || parsed.errors.length > 0) {
     const payload: ScenarioApiError = {
       success: false,
@@ -88,7 +81,7 @@ export async function POST(request: Request) {
       scenarioUrl: `/scenario/${saved.id}`,
       createdAt: saved.createdAt.toISOString(),
     };
-    return NextResponse.json(payload, { status: 201 });
+    return NextResponse.json(payload, { status: 201, headers: NO_STORE_HEADERS });
   } catch (err) {
     if (err instanceof ScenarioEngineError) {
       const payload: ScenarioApiError = {
@@ -99,14 +92,11 @@ export async function POST(request: Request) {
       return NextResponse.json(payload, { status: 400 });
     }
 
-    console.error(
-      "POST /api/scenarios error:",
-      err instanceof Error ? err.message : "Database error"
-    );
+    logSafeServerError("POST /api/scenarios", err);
     const payload: ScenarioApiError = {
       success: false,
       error: "Failed to save scenario to the database. Please try again.",
     };
-    return NextResponse.json(payload, { status: 500 });
+    return NextResponse.json(payload, { status: 500, headers: NO_STORE_HEADERS });
   }
 }

@@ -12,6 +12,7 @@ import {
 import { formatInr } from "@/config/rate-card";
 import { isValidUuid } from "@/lib/scenarios/validation";
 import { getScenarioDetailById } from "@/lib/scenarios/service";
+import { logSafeServerError } from "@/lib/security/http";
 import { RecommendationPanel } from "@/components/estimator/RecommendationPanel";
 import { CostComparisonView } from "@/components/costs/CostComparisonView";
 import { ScalingCharts } from "@/components/scaling/ScalingCharts";
@@ -49,11 +50,7 @@ async function ScenarioDetailLoader({ id }: { id: string }) {
   try {
     scenario = await getScenarioDetailById(id.trim());
   } catch (err) {
-    const code =
-      err && typeof err === "object" && "code" in err
-        ? String((err as { code?: unknown }).code ?? "UNKNOWN")
-        : "UNKNOWN";
-    console.error("Failed to load /scenario/[id] (error code):", code);
+    logSafeServerError("GET /scenario/[id]", err);
     return (
       <section className="rounded-xl border border-danger/40 bg-danger-soft p-6 text-sm text-danger">
         <p className="font-semibold">Unable to load scenario</p>

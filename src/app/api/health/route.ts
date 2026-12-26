@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { APP_INFO } from "@/config/app";
 import { STUDENT_VARIANT } from "@/config/variant";
+import { NO_STORE_HEADERS } from "@/lib/security/http";
 
 /**
  * GET /api/health
@@ -31,6 +32,6 @@ export async function GET() {
       commitHash: commitHash ? commitHash.slice(0, 7) : "local-dev",
       timestamp: new Date().toISOString(),
     },
-    { status: 200 }
+    { status: 200, headers: NO_STORE_HEADERS }
   );
 }
